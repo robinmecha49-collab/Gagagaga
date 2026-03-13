@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Smoothie Lab">
+<meta name="theme-color" content="#0a0a0f">
+<title>Protein Smoothie Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Cabinet+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0f;--bg2:#13131a;--bg3:#1c1c26;--card:#1e1e2a;--card2:#252535;
+  --accent:#7eff6a;--accent2:#00d4ff;--accent3:#ff6b6b;--accent4:#ffb347;--accent5:#c084fc;
+  --accent6:#ff9ff3;--accent7:#54a0ff;
+  --text:#f0f0f5;--text2:#9999b3;--border:rgba(255,255,255,0.07);
+  --radius:20px;--radius-sm:12px;
+  --safe-top:env(safe-area-inset-top,44px);--safe-bottom:env(safe-area-inset-bottom,20px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{height:100%;overflow:hidden;}
+body{font-family:'Cabinet Grotesk',system-ui,sans-serif;background:var(--bg);color:var(--text);height:100%;overflow:hidden;user-select:none;-webkit-user-select:none;}
+h1,h2,h3,h4{font-family:'Clash Display',system-ui,sans-serif;}
+#app{height:100dvh;display:flex;flex-direction:column;overflow:hidden;}
+#screens{flex:1;overflow:hidden;position:relative;}
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;display:none;padding-top:calc(var(--safe-top) + 64px);padding-bottom:calc(var(--safe-bottom) + 90px);}
+.screen.active{display:block;}
+.screen-slide{transform:translateX(100%);transition:transform 0.32s cubic-bezier(0.4,0,0.2,1);display:block!important;z-index:50;padding-top:calc(var(--safe-top) + 0px);}
+.screen-slide.visible{transform:translateX(0);}
+
+/* ── TOPBAR ── */
+#topbar{position:fixed;top:0;left:0;right:0;z-index:200;padding:calc(var(--safe-top) + 8px) 16px 12px;background:rgba(10,10,15,0.96);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+#topbar-title{font-size:20px;font-weight:700;flex:1;}
+#topbar-title span{color:var(--accent);}
+.top-btn{min-width:40px;height:40px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;flex-shrink:0;position:relative;transition:0.15s;}
+.top-btn:active{transform:scale(0.9);}
+.tbadge{position:absolute;top:-3px;right:-3px;background:var(--accent3);color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:8px;display:none;align-items:center;justify-content:center;padding:0 3px;}
+.tbadge.show{display:flex;}
+
+/* ── BOTTOM NAV ── */
+#bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:200;padding:8px 4px calc(var(--safe-bottom) + 6px);background:rgba(10,10,15,0.97);backdrop-filter:blur(24px);border-top:1px solid var(--border);display:flex;justify-content:space-around;}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;cursor:pointer;padding:5px 2px;border-radius:12px;font-size:9px;color:var(--text2);font-weight:600;transition:0.2s;position:relative;}
+.nav-item.active{color:var(--accent);}
+.nav-item:active{transform:scale(0.9);}
+.nav-icon{font-size:18px;line-height:1;}
+.nbadge{position:absolute;top:0px;left:50%;margin-left:4px;background:var(--accent3);color:#fff;font-size:8px;font-weight:800;min-width:14px;height:14px;border-radius:7px;display:none;align-items:center;justify-content:center;padding:0 2px;}
+.nbadge.show{display:flex;}
+
+/* ── FILTERS ── */
+.filter-scroll{display:flex;gap:8px;padding:0 16px 14px;overflow-x:auto;scrollbar-width:none;}
+.filter-scroll::-webkit-scrollbar{display:none;}
+.fchip{padding:7px 14px;border-radius:50px;font-size:12px;font-weight:700;cursor:pointer;background:var(--card);border:1px solid var(--border);color:var(--text2);white-space:nowrap;transition:0.18s;flex-shrink:0;}
+.fchip:active{transform:scale(0.93);}
+.fchip.active{background:var(--accent);color:#000;border-color:var(--accent);}
+.mchip{padding:7px 14px;border-radius:50px;font-size:12px;font-weight:700;cursor:pointer;background:var(--card);border:1px solid var(--border);color:var(--text2);white-space:nowrap;transition:0.18s;flex-shrink:0;}
+.mchip.active{background:var(--accent5);color:#fff;border-color:var(--accent5);}
+
+/* ── BADGES ── */
+.cat-badge{font-size:9px;font-weight:800;padding:2px 7px;border-radius:6px;text-transform:uppercase;letter-spacing:0.5px;}
+.cat-badge.smoothie{background:rgba(0,212,255,0.15);color:var(--accent2);}
+.cat-badge.breakfast{background:rgba(255,179,71,0.15);color:var(--accent4);}
+.cat-badge.snack{background:rgba(255,107,107,0.15);color:var(--accent3);}
+.cat-badge.meal{background:rgba(126,255,106,0.15);color:var(--accent);}
+.diff-badge{font-size:9px;font-weight:800;padding:2px 7px;border-radius:6px;}
+.diff-badge.easy{background:rgba(126,255,106,0.12);color:var(--accent);}
+.diff-badge.medium{background:rgba(255,179,71,0.12);color:var(--accent4);}
+.diff-badge.hard{background:rgba(255,107,107,0.12);color:var(--accent3);}
+
+/* ── RECIPE GRID ── */
+.sec-hdr{padding:0 16px 10px;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:space-between;}
+.recipe-grid{padding:0 16px;display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.rcard{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;position:relative;transition:transform 0.15s;}
+.rcard:active{transform:scale(0.97);}
+.rthumb{height:100px;display:flex;align-items:center;justify-content:center;font-size:48px;position:relative;cursor:pointer;}
+.rfav{position:absolute;top:7px;right:7px;font-size:17px;cursor:pointer;line-height:1;z-index:6;transition:transform 0.2s;}
+.rfav:active{transform:scale(1.4);}
+.rtiming-badge{position:absolute;bottom:5px;left:5px;background:rgba(0,0,0,0.7);border-radius:6px;padding:2px 6px;font-size:9px;font-weight:700;color:var(--accent4);}
+.rinfo{padding:9px 10px 6px;background:var(--card);cursor:pointer;}
+.rname{font-size:12px;font-weight:700;line-height:1.3;margin-bottom:5px;}
+.rpills{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px;}
+.rpill{font-size:10px;font-weight:700;padding:3px 6px;border-radius:7px;}
+.rpill.pro{background:rgba(126,255,106,0.15);color:var(--accent);}
+.rpill.cal{background:rgba(255,179,71,0.15);color:var(--accent4);}
+.rpill.t{background:rgba(192,132,252,0.15);color:var(--accent5);}
+
+/* ── CART BUTTON ON CARD ── */
+.rcart-btn{width:100%;padding:8px 10px;border:none;border-radius:0 0 var(--radius) var(--radius);font-size:12px;font-weight:700;cursor:pointer;transition:0.18s;display:flex;align-items:center;justify-content:center;gap:6px;}
+.rcart-btn.off{background:linear-gradient(135deg,rgba(126,255,106,0.12),rgba(0,212,255,0.12));color:var(--accent);border-top:1px solid var(--border);}
+.rcart-btn.on{background:linear-gradient(135deg,rgba(255,107,107,0.18),rgba(255,107,107,0.08));color:var(--accent3);border-top:1px solid rgba(255,107,107,0.2);}
+.rcart-btn:active{opacity:0.7;}
+
+/* ── SEARCH ── */
+.search-wrap{padding:0 16px 12px;position:relative;}
+.search-input{width:100%;background:var(--card);border:1px solid var(--border);border-radius:50px;padding:10px 16px 10px 40px;font-size:13px;color:var(--text);font-family:'Cabinet Grotesk',sans-serif;outline:none;transition:0.2s;}
+.search-input::placeholder{color:var(--text2);}
+.search-input:focus{border-color:var(--accent2);}
+.search-icon{position:absolute;left:28px;top:50%;transform:translateY(-50%);font-size:15px;pointer-events:none;}
+
+/* ── STATS BAR ── */
+.statsbar{margin:0 16px 16px;background:var(--card);border-radius:var(--radius);padding:12px;display:grid;grid-template-columns:repeat(3,1fr);}
+.statcell{text-align:center;}
+.statcell:not(:last-child){border-right:1px solid var(--border);}
+.statval{font-size:20px;font-weight:700;color:var(--accent);}
+.statlbl{font-size:10px;color:var(--text2);margin-top:2px;}
+
+/* ── HERO BUTTONS ── */
+.builder-hero{margin:0 16px 10px;background:linear-gradient(135deg,#131320,#0d1a2e);border:1.5px solid var(--accent2);border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:0.2s;}
+.builder-hero:active{transform:scale(0.98);}
+.guide-hero{margin:0 16px 16px;background:linear-gradient(135deg,#1a0d2d,#0d1a1a);border:1.5px solid var(--accent5);border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:0.2s;}
+.guide-hero:active{transform:scale(0.98);}
+
+/* ── DETAIL SCREEN ── */
+.detail-hero{height:260px;display:flex;align-items:center;justify-content:center;font-size:90px;position:relative;overflow:hidden;}
+.detail-back{position:absolute;top:calc(var(--safe-top)+10px);left:14px;width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.15);z-index:10;cursor:pointer;font-size:18px;}
+.detail-fav{position:absolute;top:calc(var(--safe-top)+10px);right:14px;width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.15);z-index:10;cursor:pointer;font-size:20px;}
+.detail-body{padding:18px;background:var(--bg);}
+.detail-title{font-size:24px;font-weight:700;margin-bottom:8px;line-height:1.2;}
+.ing-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.step-item{display:flex;gap:12px;margin-bottom:12px;}
+.step-num{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#000;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;}
+
+/* ── MACROS GRID ── */
+.macros-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:14px;}
+.mcell{background:var(--card);border-radius:10px;padding:9px 5px;text-align:center;}
+.mval{font-size:15px;font-weight:700;}
+.mlbl{font-size:9px;color:var(--text2);margin-top:2px;}
+
+/* ── TIMING BADGE DETAIL ── */
+.timing-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.timing-chip{padding:5px 10px;border-radius:20px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:5px;}
+.timing-chip.pre{background:rgba(255,179,71,0.15);color:var(--accent4);border:1px solid rgba(255,179,71,0.25);}
+.timing-chip.post{background:rgba(126,255,106,0.15);color:var(--accent);border:1px solid rgba(126,255,106,0.25);}
+.timing-chip.morning{background:rgba(0,212,255,0.15);color:var(--accent2);border:1px solid rgba(0,212,255,0.25);}
+.timing-chip.night{background:rgba(192,132,252,0.15);color:var(--accent5);border:1px solid rgba(192,132,252,0.25);}
+.timing-chip.anytime{background:rgba(255,159,243,0.15);color:var(--accent6);border:1px solid rgba(255,159,243,0.25);}
+
+/* ── SERVINGS ROW ── */
+.srv-row{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--radius-sm);padding:11px 14px;margin-bottom:10px;}
+.srv-info{flex:1;}
+.srv-ctrl{display:flex;align-items:center;gap:10px;}
+.srv-btn{width:30px;height:30px;border-radius:50%;background:var(--card2);border:1px solid var(--border);color:var(--text);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:700;transition:0.15s;}
+.srv-btn:active{transform:scale(0.85);}
+.srv-num{font-size:18px;font-weight:700;color:var(--accent);min-width:22px;text-align:center;}
+
+/* ── DETAIL CART BUTTON ── */
+.detail-cart-btn{width:100%;padding:14px;border-radius:var(--radius);border:none;font-size:14px;font-weight:700;cursor:pointer;transition:0.2s;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.detail-cart-btn.add{background:linear-gradient(135deg,#7eff6a,#00d4ff);color:#000;box-shadow:0 6px 20px rgba(126,255,106,0.25);}
+.detail-cart-btn.remove{background:rgba(255,107,107,0.15);color:var(--accent3);border:1px solid rgba(255,107,107,0.3);}
+.detail-cart-btn:active{transform:scale(0.97);}
+
+/* ── NOTES ── */
+.notes-area{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-family:'Cabinet Grotesk',sans-serif;font-size:13px;color:var(--text);width:100%;resize:none;height:64px;margin-bottom:10px;outline:none;transition:0.2s;}
+.notes-area:focus{border-color:var(--accent2);}
+
+/* ── TIPS BOX ── */
+.tips-box{background:rgba(0,212,255,0.06);border:1px solid rgba(0,212,255,0.18);border-radius:var(--radius-sm);padding:11px 13px;margin-bottom:14px;}
+.tips-box-title{font-size:11px;font-weight:700;color:var(--accent2);margin-bottom:5px;}
+.tips-box-text{font-size:12px;color:var(--text2);line-height:1.55;}
+
+/* ── SHARE BTN ── */
+.share-btn{width:100%;padding:12px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text2);font-size:13px;font-weight:700;cursor:pointer;margin-bottom:10px;transition:0.2s;}
+.share-btn:active{transform:scale(0.97);}
+
+/* ── BUILDER ── */
+.bsec{margin-bottom:18px;}
+.btitle{font-size:14px;font-weight:700;margin-bottom:9px;color:var(--accent2);}
+.bgrid{display:flex;flex-wrap:wrap;gap:7px;}
+.bchip{padding:7px 13px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;background:var(--card);border:1px solid var(--border);color:var(--text2);transition:0.18s;}
+.bchip:active{transform:scale(0.93);}
+.bchip.sel{background:var(--accent2);color:#000;border-color:var(--accent2);}
+.gen-btn{width:100%;background:linear-gradient(135deg,var(--accent) 0%,#00d4ff 100%);color:#000;border:none;border-radius:var(--radius);padding:15px;font-size:15px;font-weight:700;cursor:pointer;margin-top:8px;box-shadow:0 8px 20px rgba(126,255,106,0.2);transition:0.2s;}
+.gen-btn:active{transform:scale(0.97);}
+
+/* ── CART SCREEN ── */
+.cart-empty{text-align:center;padding:60px 20px;color:var(--text2);}
+.cart-summary-box{margin:0 16px 12px;background:linear-gradient(135deg,#131320,#0d1a2e);border:1.5px solid var(--accent2);border-radius:var(--radius);padding:14px 16px;}
+.csb-title{font-size:13px;font-weight:700;color:var(--accent2);margin-bottom:10px;}
+.csb-row{display:flex;justify-content:space-between;margin-bottom:5px;font-size:12px;}
+.csb-val{font-weight:700;color:var(--accent);}
+.cart-item-row{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 13px;margin:0 16px 10px;}
+.ci-emoji{font-size:30px;flex-shrink:0;}
+.ci-info{flex:1;min-width:0;}
+.ci-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px;}
+.ci-meta{font-size:11px;color:var(--text2);}
+.ci-note{font-size:11px;color:var(--accent2);font-style:italic;margin-top:2px;}
+.ci-srv-tag{background:var(--card2);border-radius:6px;padding:3px 7px;font-size:10px;font-weight:700;color:var(--accent);margin-right:4px;}
+.ci-controls{display:flex;flex-direction:column;align-items:center;gap:6px;}
+.ci-srv-row{display:flex;align-items:center;gap:5px;}
+.ci-srv-btn{width:24px;height:24px;border-radius:50%;background:var(--card2);border:1px solid var(--border);color:var(--text);font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:700;}
+.ci-srv-btn:active{transform:scale(0.85);}
+.ci-srv-num{font-size:14px;font-weight:700;color:var(--accent);min-width:14px;text-align:center;}
+.ci-del-btn{width:28px;height:28px;border-radius:50%;background:rgba(255,107,107,0.15);border:none;color:var(--accent3);font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.ci-del-btn:active{transform:scale(0.85);}
+.gen-list-btn{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 16px 10px;width:calc(100% - 32px);padding:15px;background:linear-gradient(135deg,var(--accent),#00d4ff);color:#000;border:none;border-radius:var(--radius);font-size:14px;font-weight:700;cursor:pointer;transition:0.2s;}
+.gen-list-btn:active{transform:scale(0.97);}
+.clear-cart-btn{display:block;margin:0 16px 20px;width:calc(100% - 32px);padding:12px;background:var(--card);border:1px solid rgba(255,107,107,0.25);border-radius:var(--radius-sm);color:var(--accent3);font-size:13px;font-weight:700;cursor:pointer;transition:0.2s;}
+.clear-cart-btn:active{transform:scale(0.97);}
+
+/* ── SHOPPING LIST ── */
+.sl-actions{display:flex;gap:8px;padding:0 16px 14px;}
+.sl-btn{flex:1;padding:11px 6px;border-radius:var(--radius-sm);border:none;font-size:12px;font-weight:700;cursor:pointer;transition:0.18s;}
+.sl-btn:active{transform:scale(0.95);}
+.sl-btn.primary{background:linear-gradient(135deg,var(--accent),#00d4ff);color:#000;}
+.sl-btn.secondary{background:var(--card);color:var(--text2);border:1px solid var(--border);}
+.sl-btn.danger{background:rgba(255,107,107,0.12);color:var(--accent3);border:1px solid rgba(255,107,107,0.2);}
+.sl-section-title{padding:0 16px;font-size:11px;font-weight:800;color:var(--accent2);margin-bottom:6px;margin-top:8px;text-transform:uppercase;letter-spacing:0.8px;}
+.sl-item{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.15s;}
+.sl-item:active{background:var(--card);}
+.sl-checkbox{width:22px;height:22px;border-radius:7px;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;transition:0.2s;}
+.sl-item.checked .sl-checkbox{background:var(--accent);border-color:var(--accent);}
+.sl-item-text{font-size:13px;font-weight:600;flex:1;transition:0.2s;}
+.sl-item.checked .sl-item-text{text-decoration:line-through;color:var(--text2);}
+.sl-item-qty{font-size:11px;color:var(--text2);font-weight:600;}
+.sl-item-recipes{font-size:10px;color:var(--accent5);margin-top:1px;}
+.sl-progress{margin:0 16px 14px;background:var(--card);border-radius:50px;height:6px;overflow:hidden;}
+.sl-progress-bar{height:100%;background:linear-gradient(90deg,var(--accent),#00d4ff);border-radius:50px;transition:width 0.3s;}
+.sl-progress-text{text-align:center;font-size:11px;color:var(--text2);margin:4px 0 12px;font-weight:600;}
+
+/* ── FAVOURITES ── */
+.fav-empty{text-align:center;padding:60px 20px;color:var(--text2);}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:var(--card2);padding:9px 18px;border-radius:50px;opacity:0;transition:opacity 0.25s,transform 0.25s;pointer-events:none;z-index:9999;border:1px solid var(--border);font-size:13px;font-weight:600;white-space:nowrap;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(-16px);}
+
+/* ── EMPTY STATE ── */
+.empty-state{grid-column:1/-1;text-align:center;padding:40px 20px;color:var(--text2);}
+
+/* ── TAGS ── */
+.tag-pill{background:var(--card2);border:1px solid var(--border);border-radius:20px;padding:3px 9px;font-size:10px;color:var(--text2);}
+
+/* ══════════════════════════════════════════
+   GUIDE SCREEN — Sommeil & Nutrition
+══════════════════════════════════════════ */
+#screen-guide{background:var(--bg);padding-top:calc(var(--safe-top) + 0px);}
+.guide-header{padding:calc(var(--safe-top) + 14px) 16px 0;}
+.guide-tabs{display:flex;gap:8px;padding:16px 16px 0;overflow-x:auto;scrollbar-width:none;}
+.guide-tabs::-webkit-scrollbar{display:none;}
+.gtab{padding:9px 16px;border-radius:50px;font-size:12px;font-weight:700;cursor:pointer;background:var(--card);border:1px solid var(--border);color:var(--text2);white-space:nowrap;transition:0.18s;flex-shrink:0;}
+.gtab.active{background:var(--accent5);color:#fff;border-color:var(--accent5);}
+.gtab:active{transform:scale(0.93);}
+.guide-panel{display:none;padding:16px 16px 20px;}
+.guide-panel.active{display:block;}
+
+/* GUIDE CARDS */
+.gcard{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;}
+.gcard-title{font-size:15px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.gcard-title .gicon{font-size:22px;}
+.gcard-body{font-size:13px;color:var(--text2);line-height:1.65;}
+.gcard-body b{color:var(--text);}
+.gcard.accent-green{border-color:rgba(126,255,106,0.25);background:rgba(126,255,106,0.04);}
+.gcard.accent-blue{border-color:rgba(0,212,255,0.25);background:rgba(0,212,255,0.04);}
+.gcard.accent-purple{border-color:rgba(192,132,252,0.25);background:rgba(192,132,252,0.04);}
+.gcard.accent-orange{border-color:rgba(255,179,71,0.25);background:rgba(255,179,71,0.04);}
+.gcard.accent-red{border-color:rgba(255,107,107,0.25);background:rgba(255,107,107,0.04);}
+
+/* TIMELINE */
+.timeline{position:relative;padding-left:28px;margin-top:10px;}
+.timeline::before{content:'';position:absolute;left:9px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--accent2),var(--accent5),var(--accent));}
+.tl-item{position:relative;margin-bottom:16px;}
+.tl-dot{position:absolute;left:-24px;top:4px;width:12px;height:12px;border-radius:50%;border:2px solid var(--bg);}
+.tl-dot.green{background:var(--accent);}
+.tl-dot.blue{background:var(--accent2);}
+.tl-dot.orange{background:var(--accent4);}
+.tl-dot.purple{background:var(--accent5);}
+.tl-dot.red{background:var(--accent3);}
+.tl-time{font-size:11px;font-weight:800;color:var(--accent4);margin-bottom:3px;}
+.tl-title{font-size:13px;font-weight:700;margin-bottom:3px;}
+.tl-desc{font-size:12px;color:var(--text2);line-height:1.55;}
+
+/* SLEEP RINGS */
+.sleep-phases{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.sleep-phase{background:var(--card2);border-radius:12px;padding:12px;text-align:center;}
+.sp-icon{font-size:24px;margin-bottom:6px;}
+.sp-name{font-size:11px;font-weight:700;margin-bottom:3px;}
+.sp-desc{font-size:10px;color:var(--text2);line-height:1.4;}
+
+/* MACRO TABLE */
+.macro-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px;}
+.macro-table th{text-align:left;padding:6px 8px;color:var(--text2);font-size:11px;font-weight:700;border-bottom:1px solid var(--border);}
+.macro-table td{padding:8px;border-bottom:1px solid var(--border);color:var(--text);}
+.macro-table td:first-child{color:var(--accent4);font-weight:700;}
+.macro-table tr:last-child td{border-bottom:none;}
+
+/* RECIPE HIGHLIGHT CARD */
+.recipe-hl{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:10px;cursor:pointer;transition:transform 0.15s;}
+.recipe-hl:active{transform:scale(0.98);}
+.recipe-hl-header{padding:14px;display:flex;gap:12px;align-items:center;}
+.recipe-hl-emoji{font-size:36px;}
+.recipe-hl-info{flex:1;}
+.recipe-hl-name{font-size:14px;font-weight:700;margin-bottom:4px;}
+.recipe-hl-desc{font-size:11px;color:var(--text2);line-height:1.4;}
+.recipe-hl-footer{padding:10px 14px;background:var(--card2);display:flex;justify-content:space-between;font-size:11px;color:var(--text2);}
+.recipe-hl-footer span{font-weight:700;}
+.recipe-hl-footer span.green{color:var(--accent);}
+.recipe-hl-footer span.orange{color:var(--accent4);}
+
+/* PROGRESS BAR MACRO */
+.macro-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.macro-bar-label{font-size:11px;font-weight:700;width:80px;flex-shrink:0;}
+.macro-bar-track{flex:1;height:6px;background:var(--card2);border-radius:3px;overflow:hidden;}
+.macro-bar-fill{height:100%;border-radius:3px;transition:width 0.5s;}
+.macro-bar-val{font-size:11px;font-weight:700;width:40px;text-align:right;flex-shrink:0;}
+
+/* INFO PILLS ROW */
+.info-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.info-pill{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+.info-pill.green{background:rgba(126,255,106,0.15);color:var(--accent);}
+.info-pill.blue{background:rgba(0,212,255,0.15);color:var(--accent2);}
+.info-pill.purple{background:rgba(192,132,252,0.15);color:var(--accent5);}
+.info-pill.orange{background:rgba(255,179,71,0.15);color:var(--accent4);}
+.info-pill.red{background:rgba(255,107,107,0.15);color:var(--accent3);}
+
+/* SLEEP SCHEDULE */
+.sleep-sched{display:flex;flex-direction:column;gap:6px;margin-top:10px;}
+.ss-row{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--card2);border-radius:10px;}
+.ss-time{font-size:12px;font-weight:800;color:var(--accent5);min-width:50px;}
+.ss-label{font-size:12px;font-weight:600;flex:1;}
+.ss-icon{font-size:16px;}
+
+/* WEEKLY PLAN */
+.week-grid{display:flex;flex-direction:column;gap:6px;margin-top:10px;}
+.wday{background:var(--card2);border-radius:12px;padding:10px 12px;}
+.wday-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.wday-name{font-size:12px;font-weight:800;color:var(--accent2);}
+.wday-type{font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;}
+.wday-type.training{background:rgba(126,255,106,0.15);color:var(--accent);}
+.wday-type.rest{background:rgba(192,132,252,0.15);color:var(--accent5);}
+.wday-meals{font-size:11px;color:var(--text2);line-height:1.6;}
+
+/* SECTION DIVIDER */
+.sec-div{height:1px;background:var(--border);margin:14px 0;}
+.sec-sub{font-size:11px;font-weight:800;color:var(--accent4);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px;margin-top:4px;}
+
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- TOPBAR -->
+<div id="topbar">
+  <div id="topbar-title">Protein <span>Smoothie</span> Lab</div>
+  <div class="top-btn" onclick="openFavScreen()" title="Favoris">❤️</div>
+  <div class="top-btn" onclick="goToCart()" title="Panier">
+    🛒<span class="tbadge" id="tbadge">0</span>
+  </div>
+</div>
+
+<div id="screens">
+
+<!-- ══ HOME ══ -->
+<div class="screen active" id="screen-home">
+
+  <!-- Builder hero -->
+  <div class="builder-hero" onclick="openBuilder()">
+    <span style="font-size:30px">🧪</span>
+    <div style="flex:1">
+      <div style="font-size:15px;font-weight:700;color:var(--accent2)">Custom Recipe Builder</div>
+      <div style="font-size:11px;color:var(--text2);margin-top:2px">Sélectionne tes ingrédients & génère !</div>
+    </div>
+    <span style="color:var(--accent2);font-size:18px">→</span>
+  </div>
+
+  <!-- Guide hero -->
+  <div class="guide-hero" onclick="openGuide()">
+    <span style="font-size:30px">🌙</span>
+    <div style="flex:1">
+      <div style="font-size:15px;font-weight:700;color:var(--accent5)">Guide Sommeil & Nutrition</div>
+      <div style="font-size:11px;color:var(--text2);margin-top:2px">Quand manger, comment dormir, récupération</div>
+    </div>
+    <span style="color:var(--accent5);font-size:18px">→</span>
+  </div>
+
+  <!-- Stats -->
+  <div class="statsbar" id="statsbar">
+    <div class="statcell"><div class="statval" id="stat-recipes">55</div><div class="statlbl">Recettes</div></div>
+    <div class="statcell"><div class="statval" id="stat-cart">0</div><div class="statlbl">🛒 Panier</div></div>
+    <div class="statcell"><div class="statval" id="stat-favs">0</div><div class="statlbl">❤️ Favoris</div></div>
+  </div>
+
+  <!-- Search -->
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" id="search-input" type="text" placeholder="Chercher recette, ingrédient, tag..." oninput="renderGrid()">
+  </div>
+
+  <!-- Mood filter -->
+  <div style="padding:0 16px 5px;font-size:10px;color:var(--text2);font-weight:700;text-transform:uppercase;letter-spacing:0.8px;">🎯 Objectif</div>
+  <div class="filter-scroll" id="mood-bar"></div>
+
+  <!-- Category filter -->
+  <div class="filter-scroll" id="cat-bar"></div>
+
+  <div class="sec-hdr">
+    <span id="grid-title">Toutes les Recettes</span>
+    <span style="font-size:11px;color:var(--text2);font-weight:500" id="recipe-count"></span>
+  </div>
+  <div class="recipe-grid" id="recipe-grid"></div>
+  <div style="height:10px"></div>
+</div>
+
+<!-- ══ BUILDER ══ -->
+<div class="screen screen-slide" id="screen-builder" style="background:var(--bg);padding-top:var(--safe-top);">
+  <div style="padding:calc(var(--safe-top) + 14px) 18px 24px;">
+    <div class="detail-back" onclick="closeBuilder()" style="position:relative;top:0;left:0;margin-bottom:18px;display:inline-flex;">←</div>
+    <h1 style="font-size:26px;font-weight:700;margin-bottom:8px">Build Your <span style="color:var(--accent2)">Smoothie</span></h1>
+    <p style="color:var(--text2);margin-bottom:22px;font-size:13px;line-height:1.5">Sélectionne ce que tu as en cuisine, on génère la recette parfaite.</p>
+    <div class="bsec"><div class="btitle">💧 Base / Liquides (1 ou 2)</div><div class="bgrid" id="build-liquids"></div></div>
+    <div class="bsec"><div class="btitle">🍓 Fruits & Légumes</div><div class="bgrid" id="build-fruits"></div></div>
+    <div class="bsec"><div class="btitle">💪 Protéines & Extras</div><div class="bgrid" id="build-extras"></div></div>
+    <div class="bsec">
+      <div class="btitle">🎯 Objectif (optionnel)</div>
+      <div class="bgrid">
+        <div class="bchip" id="goal-bulk" onclick="toggleGoal('bulk')">📈 Prise de masse</div>
+        <div class="bchip" id="goal-cut" onclick="toggleGoal('cut')">✂️ Sèche</div>
+        <div class="bchip" id="goal-perf" onclick="toggleGoal('perf')">⚡ Performance</div>
+        <div class="bchip" id="goal-health" onclick="toggleGoal('health')">🌿 Santé</div>
+        <div class="bchip" id="goal-vegan" onclick="toggleGoal('vegan')">🌱 Vegan</div>
+      </div>
+    </div>
+    <button class="gen-btn" onclick="generateCustomSmoothie()">✨ Générer ma Recette</button>
+  </div>
+</div>
+
+<!-- ══ DETAIL ══ -->
+<div class="screen screen-slide" id="detail-screen">
+  <div class="detail-hero" id="detail-hero">
+    <span id="detail-emoji" style="font-size:88px;filter:drop-shadow(0 8px 24px rgba(0,0,0,0.5))">🥤</span>
+    <div class="detail-back" onclick="closeDetail()">←</div>
+    <div class="detail-fav" id="dfav-btn" onclick="toggleFav(currentRecipeId)">🤍</div>
+  </div>
+  <div class="detail-body">
+    <h1 class="detail-title" id="detail-title"></h1>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+      <span id="detail-cat-badge"></span>
+      <span id="detail-diff-badge"></span>
+      <span id="detail-mood-badge" style="font-size:11px;color:var(--accent5);font-weight:600;"></span>
+    </div>
+    <!-- Timing badges -->
+    <div class="timing-row" id="detail-timing"></div>
+    <p style="color:var(--text2);margin-bottom:14px;font-size:13px;line-height:1.6" id="detail-desc"></p>
+
+    <!-- Servings -->
+    <div class="srv-row">
+      <div class="srv-info">
+        <div style="font-size:13px;font-weight:700">🍽️ Nombre de portions</div>
+        <div style="font-size:11px;color:var(--text2)">Macros ajustées automatiquement</div>
+      </div>
+      <div class="srv-ctrl">
+        <div class="srv-btn" onclick="changeSrv(-1)">−</div>
+        <div class="srv-num" id="srv-num">1</div>
+        <div class="srv-btn" onclick="changeSrv(1)">+</div>
+      </div>
+    </div>
+
+    <!-- Macros -->
+    <div class="macros-grid">
+      <div class="mcell"><div class="mval" style="color:var(--accent)" id="d-pro">—</div><div class="mlbl">Protéines</div></div>
+      <div class="mcell"><div class="mval" style="color:var(--accent4)" id="d-cal">—</div><div class="mlbl">Calories</div></div>
+      <div class="mcell"><div class="mval" style="color:var(--accent2)" id="d-carbs">—</div><div class="mlbl">Glucides</div></div>
+      <div class="mcell"><div class="mval" style="color:var(--accent5)" id="d-fat">—</div><div class="mlbl">Lipides</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:14px;">
+      <div class="mcell"><div class="mval" style="color:var(--accent2);font-size:14px" id="d-time">—</div><div class="mlbl">Prépa</div></div>
+      <div class="mcell"><div class="mval" style="color:var(--accent5);font-size:14px" id="d-fiber">—</div><div class="mlbl">Fibres</div></div>
+      <div class="mcell"><div class="mval" style="color:var(--accent4);font-size:14px" id="d-sugar">—</div><div class="mlbl">Sucres</div></div>
+    </div>
+
+    <!-- Cart button -->
+    <button class="detail-cart-btn add" id="detail-cart-btn" onclick="toggleCartFromDetail()">🛒 Ajouter au panier</button>
+
+    <!-- Note -->
+    <textarea class="notes-area" id="detail-note" placeholder="📝 Ajoute une note personnelle, variante, astuce..."></textarea>
+
+    <!-- Tips -->
+    <div class="tips-box" id="tips-box" style="display:none">
+      <div class="tips-box-title">💡 Astuce du Chef</div>
+      <div class="tips-box-text" id="tips-text"></div>
+    </div>
+
+    <!-- Ingredients -->
+    <div style="font-size:16px;font-weight:700;margin-bottom:10px">🥗 Ingrédients</div>
+    <div id="detail-ings" style="margin-bottom:20px"></div>
+
+    <!-- Steps -->
+    <div style="font-size:16px;font-weight:700;margin-bottom:10px">👨‍🍳 Étapes</div>
+    <div id="detail-steps" style="margin-bottom:16px"></div>
+
+    <!-- Tags -->
+    <div id="detail-tags" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px"></div>
+
+    <!-- Share -->
+    <button class="share-btn" onclick="shareRecipe()">📤 Partager cette recette</button>
+  </div>
+</div>
+
+<!-- ══ CART ══ -->
+<div class="screen screen-slide" id="screen-cart" style="background:var(--bg);padding-top:calc(var(--safe-top) + 0px)">
+  <div style="padding:calc(var(--safe-top) + 14px) 16px 10px;">
+    <div class="detail-back" onclick="closeCart()" style="position:relative;top:0;left:0;margin-bottom:14px;display:inline-flex;">←</div>
+    <h1 style="font-size:26px;font-weight:700;margin-bottom:3px">Mon <span style="color:var(--accent3)">Panier</span> 🛒</h1>
+    <p style="color:var(--text2);font-size:12px;margin-bottom:16px">Recettes sélectionnées pour ta semaine</p>
+  </div>
+  <div id="cart-content"></div>
+</div>
+
+<!-- ══ SHOPPING LIST ══ -->
+<div class="screen screen-slide" id="screen-shoplist" style="background:var(--bg);padding-top:calc(var(--safe-top) + 0px)">
+  <div style="padding:calc(var(--safe-top) + 14px) 16px 10px;">
+    <div class="detail-back" onclick="closeShopList()" style="position:relative;top:0;left:0;margin-bottom:14px;display:inline-flex;">←</div>
+    <h1 style="font-size:26px;font-weight:700;margin-bottom:3px">Liste de <span style="color:var(--accent)">Courses</span> 🛍️</h1>
+    <p style="color:var(--text2);font-size:12px;margin-bottom:14px" id="sl-subtitle">Générée depuis ton panier</p>
+  </div>
+  <div class="sl-actions">
+    <button class="sl-btn primary" onclick="checkAll()">✅ Tout cocher</button>
+    <button class="sl-btn secondary" onclick="uncheckAll()">🔄 Décocher</button>
+    <button class="sl-btn secondary" onclick="copyList()">📋 Copier</button>
+    <button class="sl-btn danger" onclick="closeShopList()">✕ Fermer</button>
+  </div>
+  <div class="sl-progress"><div class="sl-progress-bar" id="sl-prog-bar" style="width:0%"></div></div>
+  <div class="sl-progress-text" id="sl-prog-text">0 / 0 articles cochés</div>
+  <div id="shoplist-content"></div>
+  <div style="height:20px"></div>
+</div>
+
+<!-- ══ FAVOURITES ══ -->
+<div class="screen screen-slide" id="screen-favs" style="background:var(--bg);padding-top:calc(var(--safe-top) + 0px)">
+  <div style="padding:calc(var(--safe-top) + 14px) 16px 10px;">
+    <div class="detail-back" onclick="closeFavScreen()" style="position:relative;top:0;left:0;margin-bottom:14px;display:inline-flex;">←</div>
+    <h1 style="font-size:26px;font-weight:700;margin-bottom:3px">Mes <span style="color:var(--accent3)">Favoris</span> ❤️</h1>
+    <p style="color:var(--text2);font-size:12px;margin-bottom:16px">Tes recettes préférées en un coup d'œil</p>
+  </div>
+  <div class="recipe-grid" id="fav-grid" style="padding:0 16px"></div>
+  <div style="height:20px"></div>
+</div>
+
+<!-- ══ GUIDE SOMMEIL & NUTRITION ══ -->
+<div class="screen screen-slide" id="screen-guide" style="background:var(--bg);padding-top:calc(var(--safe-top) + 0px)">
+  <div class="guide-header">
+    <div class="detail-back" onclick="closeGuide()" style="position:relative;top:0;left:0;margin-bottom:14px;display:inline-flex;">←</div>
+    <h1 style="font-size:26px;font-weight:700;margin-bottom:4px">Guide <span style="color:var(--accent5)">Sommeil & Nutrition</span></h1>
+    <p style="color:var(--text2);font-size:12px;margin-bottom:0px;line-height:1.5">Optimise ta récupération, tes performances et ta croissance musculaire.</p>
+  </div>
+
+  <!-- Tabs -->
+  <div class="guide-tabs">
+    <div class="gtab active" id="gtab-sleep" onclick="switchGuideTab('sleep')">😴 Sommeil</div>
+    <div class="gtab" id="gtab-timing" onclick="switchGuideTab('timing')">⏱️ Timing Nutrition</div>
+    <div class="gtab" id="gtab-workout" onclick="switchGuideTab('workout')">🏋️ Avant/Après Séance</div>
+    <div class="gtab" id="gtab-plan" onclick="switchGuideTab('plan')">📅 Plan Semaine</div>
+    <div class="gtab" id="gtab-recipes" onclick="switchGuideTab('recipes')">🌟 Recettes Conseillées</div>
+  </div>
+
+  <!-- ── TAB : SOMMEIL ── -->
+  <div class="guide-panel active" id="gpanel-sleep">
+
+    <div class="gcard accent-purple">
+      <div class="gcard-title"><span class="gicon">😴</span> Pourquoi le sommeil est ton meilleur complément</div>
+      <div class="gcard-body">
+        Le sommeil est la phase la plus anabolisante de ta journée. <b>80% de l'hormone de croissance (GH)</b> est sécrétée durant les phases de sommeil profond. Sans sommeil suffisant, tes muscles ne se reconstruisent pas, ta prise de masse plafonne, et tes performances déclinent.
+        <div class="info-pills">
+          <span class="info-pill purple">🧬 Sécrétion GH nocturne</span>
+          <span class="info-pill green">💪 Synthèse protéique</span>
+          <span class="info-pill blue">🧠 Mémoire musculaire</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="gcard accent-blue">
+      <div class="gcard-title"><span class="gicon">⏰</span> Combien d'heures dormir ?</div>
+      <div class="gcard-body">
+        <table class="macro-table">
+          <tr><th>Profil</th><th>Durée recommandée</th></tr>
+          <tr><td>Athlète actif</td><td>8 – 10 h / nuit</td></tr>
+          <tr><td>Pratiquant régulier (3-4x/sem)</td><td>7 – 9 h / nuit</td></tr>
+          <tr><td>Sédentaire</td><td>7 – 8 h / nuit</td></tr>
+          <tr><td>Phase de prise de masse</td><td>8 – 9 h minimum</td></tr>
+          <tr><td>Phase de sèche</td><td>8 h minimum (la restriction calorique stresse le corps)</td></tr>
+        </table>
+        <br>⚠️ <b>Moins de 6h :</b> le taux de cortisol (hormone du stress) explose, détruisant le muscle et stockant la graisse.
+      </div>
+    </div>
+
+    <div class="gcard">
+      <div class="gcard-title"><span class="gicon">🔄</span> Les phases de sommeil & la récupération</div>
+      <div class="sleep-phases">
+        <div class="sleep-phase">
+          <div class="sp-icon">💤</div>
+          <div class="sp-name" style="color:var(--accent2)">Sommeil Léger N1-N2</div>
+          <div class="sp-desc">Transition veille/sommeil. Préparation physique. Température corporelle baisse.</div>
+        </div>
+        <div class="sleep-phase">
+          <div class="sp-icon">🧱</div>
+          <div class="sp-name" style="color:var(--accent)">Sommeil Profond N3</div>
+          <div class="sp-desc">Pic de GH. Réparation musculaire intense. Récupération physique maximale.</div>
+        </div>
+        <div class="sleep-phase">
+          <div class="sp-icon">🧠</div>
+          <div class="sp-name" style="color:var(--accent5)">Phase REM</div>
+          <div class="sp-desc">Consolidation mémorisation mouvements. Récupération cognitive. Régulation émotionnelle.</div>
+        </div>
+        <div class="sleep-phase">
+          <div class="sp-icon">⏱️</div>
+          <div class="sp-name" style="color:var(--accent4)">Cycle complet</div>
+          <div class="sp-desc">~90 minutes. Viser 5-6 cycles par nuit (7h30 – 9h). Réveils entre cycles.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gcard accent-green">
+      <div class="gcard-title"><span class="gicon">🕙</span> Horaires idéaux — Chrono-biologie</div>
+      <div class="sleep-sched">
+        <div class="ss-row"><div class="ss-time">21h30</div><div class="ss-label">Arrêt des écrans (lumière bleue bloque la mélatonine)</div><div class="ss-icon">📵</div></div>
+        <div class="ss-row"><div class="ss-time">22h00</div><div class="ss-label">Température de la pièce : 16-18°C idéal</div><div class="ss-icon">🌡️</div></div>
+        <div class="ss-row"><div class="ss-time">22h30</div><div class="ss-label">Coucher — heure d'endormissement cible</div><div class="ss-icon">🛏️</div></div>
+        <div class="ss-row"><div class="ss-time">00h-03h</div><div class="ss-label">Pic de sommeil profond N3 — pic de sécrétion GH</div><div class="ss-icon">💉</div></div>
+        <div class="ss-row"><div class="ss-time">05h-07h</div><div class="ss-label">Phases REM dominantes — ne pas couper ces cycles</div><div class="ss-icon">🧠</div></div>
+        <div class="ss-row"><div class="ss-time">06h30</div><div class="ss-label">Réveil naturel idéal — 8h après coucher</div><div class="ss-icon">☀️</div></div>
+      </div>
+    </div>
+
+    <div class="gcard accent-orange">
+      <div class="gcard-title"><span class="gicon">🍽️</span> Nutrition du soir — Optimiser la récupération nocturne</div>
+      <div class="gcard-body">
+        <b>Le repas du soir doit être :</b><br><br>
+        ✅ <b>Riche en caséine</b> (protéine à digestion lente) : fromage blanc, yaourt grec, fromage cottage, lait. Elle libère des acides aminés pendant 7h pendant ton sommeil.<br><br>
+        ✅ <b>Glucides complexes modérés</b> : ils favorisent la sécrétion de sérotonine puis mélatonine. Riz, patate douce, avoine.<br><br>
+        ✅ <b>Pas de graisses saturées en excès</b> : ralentissent la vidange gastrique, perturbent le sommeil.<br><br>
+        ⚠️ <b>Dernier repas : 2-3h avant le coucher</b>. Une digestion active élève la température corporelle et fragmente les cycles.<br><br>
+        💡 Exception : un <b>shake de caséine ou fromage blanc</b> 30-45 min avant le lit est bénéfique pour la synthèse protéique nocturne.
+      </div>
+    </div>
+
+    <div class="gcard">
+      <div class="gcard-title"><span class="gicon">☕</span> Caféine & Sommeil</div>
+      <div class="gcard-body">
+        La caféine a une demi-vie de <b>5 à 7 heures</b>. Un café à 15h signifie que 50% de la caféine est encore active à 21h.<br><br>
+        <table class="macro-table">
+          <tr><th>Source</th><th>Teneur</th><th>Dernier délai</th></tr>
+          <tr><td>Espresso</td><td>60-80mg</td><td>14h max</td></tr>
+          <tr><td>Pré-workout</td><td>150-300mg</td><td>12h max</td></tr>
+          <tr><td>Thé vert/matcha</td><td>25-50mg</td><td>15h max</td></tr>
+          <tr><td>Cold brew</td><td>150-240mg</td><td>12h max</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="gcard accent-purple">
+      <div class="gcard-title"><span class="gicon">🌿</span> Suppléments favorisant le sommeil</div>
+      <div class="gcard-body">
+        <b>Magnésium bisglycinate</b> — 300-400mg 1h avant le lit. Relâchement musculaire, réduction du cortisol.<br><br>
+        <b>Mélatonine</b> — 0.5 à 1mg (faible dose, plus efficace que 10mg). 30 min avant le lit.<br><br>
+        <b>L-Théanine</b> — 200mg. Associée à la mélatonine = qualité sommeil augmentée de 20%.<br><br>
+        <b>Zinc</b> — soutient la sécrétion de GH nocturne. Retrouvé naturellement dans les noix de cajou, pépins de courge.
+      </div>
+    </div>
+
+  </div><!-- /gpanel-sleep -->
+
+  <!-- ── TAB : TIMING NUTRITION ── -->
+  <div class="guide-panel" id="gpanel-timing">
+
+    <div class="gcard accent-blue">
+      <div class="gcard-title"><span class="gicon">⏰</span> La fenêtre anabolique — Mythe vs Réalité</div>
+      <div class="gcard-body">
+        On t'a longtemps dit "mange dans les 30 minutes après l'entraînement". La science de 2024 est plus nuancée :<br><br>
+        ✅ La <b>fenêtre anabolique dure 4 à 6 heures</b> après l'effort pour la majorité des gens.<br>
+        ✅ Ce qui compte vraiment : <b>l'apport total de protéines sur la journée</b> (1.6 à 2.2g / kg de poids corps).<br>
+        ⚡ Mais : si tu t'entraînes à jeun, là la fenêtre est critique — manger dans les 30-60 min est crucial.
+      </div>
+    </div>
+
+    <div class="gcard">
+      <div class="gcard-title"><span class="gicon">🌅</span> Timing idéal sur une journée d'entraînement</div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot blue"></div>
+          <div class="tl-time">07h00 — Réveil</div>
+          <div class="tl-title">Petit-déjeuner complet</div>
+          <div class="tl-desc">Protéines + glucides complexes + lipides. 30-40g de protéines. Flocons d'avoine, œufs, smoothie protéiné. Hydratation : 500ml d'eau dès le réveil.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot orange"></div>
+          <div class="tl-time">09h30 — Collation pré-séance (si séance à 11h)</div>
+          <div class="tl-title">Énergie légère & rapide</div>
+          <div class="tl-desc">Banana + beurre de cacahuète, ou galettes de riz + miel. Glucides rapides/moyens. Éviter les lipides lourds qui ralentissent la vidange gastrique.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot green"></div>
+          <div class="tl-time">11h00 — Séance</div>
+          <div class="tl-title">Hydratation pendant l'effort</div>
+          <div class="tl-desc">500ml-1L d'eau par heure. Pour les séances > 75 min : ajouter des électrolytes (sodium, potassium). Pas besoin de manger pendant une séance de force normale.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot green"></div>
+          <div class="tl-time">12h15 — Post-séance immédiat</div>
+          <div class="tl-title">Shake récupération</div>
+          <div class="tl-desc">30-40g de whey + fruits sucrés (banane, mangue). Glucides rapides pour recharger le glycogène. Whey pour démarrer la synthèse protéique. À consommer dans les 30-60 min.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot blue"></div>
+          <div class="tl-time">13h30 — Repas complet</div>
+          <div class="tl-title">Repas principal de récupération</div>
+          <div class="tl-desc">40-50g protéines + glucides complexes + légumes. Poulet/saumon + riz + brocolis. C'est le repas le plus important pour la reconstruction musculaire.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot orange"></div>
+          <div class="tl-time">16h30 — Collation</div>
+          <div class="tl-title">Goûter protéiné</div>
+          <div class="tl-desc">20-25g protéines + glucides modérés. Yaourt grec + fruits, energy balls, muffins protéinés. Maintien de la synthèse protéique continue.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot purple"></div>
+          <div class="tl-time">19h30 — Dîner</div>
+          <div class="tl-title">Repas du soir — caséine prioritaire</div>
+          <div class="tl-desc">30-35g protéines (caséine idéale), glucides réduits ou complexes. Fromage blanc, saumon, poulet. 2-3h avant le coucher minimum.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot purple"></div>
+          <div class="tl-time">22h00 — Avant le lit (optionnel)</div>
+          <div class="tl-title">Shake nuit ou fromage blanc</div>
+          <div class="tl-desc">20-25g de caséine ou fromage blanc 0%. Réduit la dégradation musculaire nocturne. Bénéfique si > 3h depuis le dîner.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gcard accent-green">
+      <div class="gcard-title"><span class="gicon">💧</span> Hydratation — La priorité invisible</div>
+      <div class="gcard-body">
+        <b>Une déshydratation de 2%</b> réduit les performances de 10-20%. La plupart des gens s'entraînent légèrement déshydratés sans le savoir.<br><br>
+        <div class="macro-bar-row">
+          <div class="macro-bar-label">Au réveil</div>
+          <div class="macro-bar-track"><div class="macro-bar-fill" style="width:30%;background:var(--accent2)"></div></div>
+          <div class="macro-bar-val" style="color:var(--accent2)">500ml</div>
+        </div>
+        <div class="macro-bar-row">
+          <div class="macro-bar-label">Matin</div>
+          <div class="macro-bar-track"><div class="macro-bar-fill" style="width:50%;background:var(--accent)"></div></div>
+          <div class="macro-bar-val" style="color:var(--accent)">1L</div>
+        </div>
+        <div class="macro-bar-row">
+          <div class="macro-bar-label">Séance</div>
+          <div class="macro-bar-track"><div class="macro-bar-fill" style="width:60%;background:var(--accent4)"></div></div>
+          <div class="macro-bar-val" style="color:var(--accent4)">0.5-1L</div>
+        </div>
+        <div class="macro-bar-row">
+          <div class="macro-bar-label">Après-midi</div>
+          <div class="macro-bar-track"><div class="macro-bar-fill" style="width:40%;background:var(--accent5)"></div></div>
+          <div class="macro-bar-val" style="color:var(--accent5)">800ml</div>
+        </div>
+        <div class="macro-bar-row">
+          <div class="macro-bar-label">Total/jour</div>
+          <div class="macro-bar-track"><div class="macro-bar-fill" style="width:80%;background:linear-gradient(90deg,var(--accent2),var(--accent))"></div></div>
+          <div class="macro-bar-val" style="color:var(--accent)">3-4L</div>
+        </div>
+        <br>💡 Test urine : couleur paille = bien hydraté. Jaune foncé = bois de l'eau maintenant.
+      </div>
+    </div>
+
+    <div class="gcard accent-orange">
+      <div class="gcard-title"><span class="gicon">📊</span> Répartition des protéines sur la journée</div>
+      <div class="gcard-body">
+        Le corps peut utiliser efficacement <b>max 35-40g de protéines par repas</b> pour la synthèse protéique. Au-delà, c'est oxydé comme énergie.<br><br>
+        <b>Objectif : 4-5 prises de protéines espacées de 3-4h.</b><br><br>
+        <table class="macro-table">
+          <tr><th>Repas</th><th>Prise de masse</th><th>Sèche</th></tr>
+          <tr><td>Petit-déj</td><td>35-40g</td><td>30-35g</td></tr>
+          <tr><td>Post-workout</td><td>30-40g</td><td>30g</td></tr>
+          <tr><td>Déjeuner</td><td>40-50g</td><td>35-40g</td></tr>
+          <tr><td>Collation</td><td>20-25g</td><td>20g</td></tr>
+          <tr><td>Dîner</td><td>35-40g</td><td>30-35g</td></tr>
+          <tr><td>Avant lit</td><td>20-25g</td><td>0-20g</td></tr>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /gpanel-timing -->
+
+  <!-- ── TAB : AVANT/APRÈS SÉANCE ── -->
+  <div class="guide-panel" id="gpanel-workout">
+
+    <div class="gcard accent-orange">
+      <div class="gcard-title"><span class="gicon">⚡</span> Nutrition PRÉ-entraînement</div>
+      <div class="gcard-body">
+        <b>2-3h avant :</b> Repas complet — protéines + glucides complexes + peu de lipides. Idéal : poulet/riz, pâtes/thon, overnight oats.<br><br>
+        <b>30-60 min avant :</b> Collation légère si besoin — glucides rapides uniquement. Idéal : banane, galettes de riz + miel, dattes. Éviter les lipides et fibres (ralentissent la digestion, crampes).<br><br>
+        <b>À éviter :</b> Graisses saturées, aliments très fibreux, légumineuses (météorisme), produits laitiers si sensible au lactose.
+        <div class="info-pills">
+          <span class="info-pill orange">🍌 Banane</span>
+          <span class="info-pill orange">🍚 Riz blanc</span>
+          <span class="info-pill orange">🍯 Miel</span>
+          <span class="info-pill orange">🌴 Dattes</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="gcard accent-green">
+      <div class="gcard-title"><span class="gicon">🔋</span> Caféine Pré-workout — Protocole</div>
+      <div class="gcard-body">
+        La caféine est le pre-workout le plus efficace et le mieux documenté.<br><br>
+        <b>Dose optimale :</b> 3-6mg par kg de poids corps (ex : 70kg → 210-420mg)<br>
+        <b>Moment :</b> 45-60 min avant la séance (pic d'efficacité)<br>
+        <b>Fréquence :</b> Cycler — 5 jours / semaine max, sinon tolérance s'installe<br><br>
+        <table class="macro-table">
+          <tr><th>Source</th><th>Dose approx.</th><th>Timing</th></tr>
+          <tr><td>Cold Brew</td><td>150-240mg</td><td>60 min avant</td></tr>
+          <tr><td>Espresso double</td><td>120-160mg</td><td>45 min avant</td></tr>
+          <tr><td>Matcha (2 c.à.c)</td><td>50-80mg</td><td>30 min avant</td></tr>
+          <tr><td>Pré-workout dédié</td><td>150-300mg</td><td>30-45 min avant</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="gcard accent-green">
+      <div class="gcard-title"><span class="gicon">🔄</span> Nutrition POST-entraînement</div>
+      <div class="gcard-body">
+        L'objectif post-workout est double : <b>recharger le glycogène</b> et <b>démarrer la synthèse protéique</b>.<br><br>
+        <b>Dans les 30-60 min :</b> Shake whey + glucides rapides (banane, miel). Optimal pour les entraînements à jeun ou très intenses.<br><br>
+        <b>Dans les 1-2h :</b> Repas complet avec protéines + glucides complexes + légumes. C'est ici que la vraie reconstruction commence.<br><br>
+        <b>Ratio glucides/protéines idéal post-workout :</b> 3:1 pour endurance, 2:1 pour musculation.
+        <div class="info-pills">
+          <span class="info-pill green">💪 Whey 30-40g</span>
+          <span class="info-pill green">🍌 Banane</span>
+          <span class="info-pill blue">🍗 Poulet + Riz</span>
+          <span class="info-pill blue">🐟 Saumon + Patate douce</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="gcard accent-red">
+      <div class="gcard-title"><span class="gicon">🚫</span> Les erreurs les plus communes</div>
+      <div class="gcard-body">
+        ❌ <b>S'entraîner complètement à jeun</b> (sans rien depuis > 12h) : catabolisme musculaire garanti pour les séances de force.<br><br>
+        ❌ <b>Manger immédiatement avant la séance</b> : inconfort, crampes, énergie redirigée vers la digestion.<br><br>
+        ❌ <b>Ne pas manger après l'entraînement</b> : le corps reste en mode catabolique, pas de reconstruction.<br><br>
+        ❌ <b>Oublier les glucides post-workout</b> : sans glucides, l'insuline ne monte pas, et le transport des acides aminés dans le muscle est sous-optimal.<br><br>
+        ❌ <b>Trop de lipides pré-workout</b> : ralentissent la vidange gastrique de 4-5h, énergie indisponible au bon moment.
+      </div>
+    </div>
+
+    <div class="gcard accent-blue">
+      <div class="gcard-title"><span class="gicon">😴</span> Entraînement du soir — cas particulier</div>
+      <div class="gcard-body">
+        <b>Problème :</b> L'exercice intense élève la température corporelle et le cortisol, retardant l'endormissement de 1-2h.<br><br>
+        <b>Solutions :</b><br>
+        • Finir la séance au moins 2h avant le coucher<br>
+        • Douche froide post-séance pour accélérer le retour de la température<br>
+        • Repas léger en lipides, riche en glucides complexes (favorisent la sérotonine)<br>
+        • L-Théanine 200mg post-workout pour contrebalancer le cortisol<br><br>
+        <b>Post-workout soir idéal :</b> Shake léger whey + banane, puis dîner protéiné/caséine 1-2h après.
+      </div>
+    </div>
+
+    <div class="gcard accent-purple">
+      <div class="gcard-title"><span class="gicon">📋</span> Check-list jour d'entraînement</div>
+      <div class="gcard-body">
+        <div class="sleep-sched">
+          <div class="ss-row"><div class="ss-time">Réveil</div><div class="ss-label">500ml d'eau dès le réveil</div><div class="ss-icon">💧</div></div>
+          <div class="ss-row"><div class="ss-time">-2h</div><div class="ss-label">Repas complet protéines + glucides</div><div class="ss-icon">🍽️</div></div>
+          <div class="ss-row"><div class="ss-time">-1h</div><div class="ss-label">Caféine si souhaité</div><div class="ss-icon">☕</div></div>
+          <div class="ss-row"><div class="ss-time">-30 min</div><div class="ss-label">Collation légère optionnelle (banane)</div><div class="ss-icon">🍌</div></div>
+          <div class="ss-row"><div class="ss-time">Pendant</div><div class="ss-label">500ml-1L eau, électrolytes si > 75 min</div><div class="ss-icon">⚡</div></div>
+          <div class="ss-row"><div class="ss-time">+30 min</div><div class="ss-label">Shake whey + glucides rapides</div><div class="ss-icon">🥤</div></div>
+          <div class="ss-row"><div class="ss-time">+1-2h</div><div class="ss-label">Repas complet récupération</div><div class="ss-icon">🍗</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /gpanel-workout -->
+
+  <!-- ── TAB : PLAN SEMAINE ── -->
+  <div class="guide-panel" id="gpanel-plan">
+
+    <div class="gcard accent-blue">
+      <div class="gcard-title"><span class="gicon">📅</span> Organisation type — 4 séances/semaine</div>
+      <div class="gcard-body" style="margin-bottom:10px">Adapte les horaires à ton emploi du temps. L'essentiel : <b>cohérence et progression</b>.</div>
+      <div class="week-grid">
+        <div class="wday">
+          <div class="wday-header"><div class="wday-name">Lundi</div><div class="wday-type training">Musculation</div></div>
+          <div class="wday-meals">
+            🌅 <b>Petit-déj :</b> Overnight oats protéinés (32g pro)<br>
+            ⚡ <b>Pre-wo :</b> Betterave Berry Pump (-1h)<br>
+            🔄 <b>Post-wo :</b> Whey + banane, puis Poulet Riz<br>
+            🌙 <b>Dîner :</b> Saumon + légumes vapeur
+          </div>
+        </div>
+        <div class="wday">
+          <div class="wday-header"><div class="wday-name">Mardi</div><div class="wday-type rest">Repos actif</div></div>
+          <div class="wday-meals">
+            🌅 <b>Petit-déj :</b> Toast avocat + œufs pochés<br>
+            🥗 <b>Déjeuner :</b> Wraps thon avocat<br>
+            🍎 <b>Collation :</b> Yaourt grec + fruits rouges<br>
+            🌙 <b>Dîner :</b> Lentilles curry épinards
+          </div>
+        </div>
+        <div class="wday">
+          <div class="wday-header"><div class="wday-name">Mercredi</div><div class="wday-type training">Musculation</div></div>
+          <div class="wday-meals">
+            🌅 <b>Petit-déj :</b> Pancakes protéinés<br>
+            ⚡ <b>Pre-wo :</b> Cold Brew Morning Kick<br>
+            🔄 <b>Post-wo :</b> Green Monster + Poulet Riz<br>
+            🌙 <b>Dîner :</b> Fromage blanc + graines + miel
+          </div>
+        </div>
+        <div class="wday">
+          <div class="wday-header"><div class="wday-name">Jeudi</div><div class="wday-type rest">Récupération</div></div>
+          <div class="wday-meals">
+            🌅 <b>Petit-déj :</b> Porridge choco banane<br>
+            🥗 <b>Déjeuner :</b> Pasta saumon épinards<br>
+            🍎 <b>Collation :</b> Energy balls + smoothie<br>
+            🌙 <b>Dîner :</b> Omelette feta épinards + pain
+          </div>
+        </div>
+        <div class="wday">
+          <div class="wday-header"><div class="wday-name">Vendredi</div><div class="wday-type training">Musculation</div></div>
+          <div class="wday-meals">
+            🌅 <b>Petit-déj :</b> Choco-Cacahuète Bulk<br>
+            ⚡ <b>Pre-wo :</b> PB & Jelly + caféine<br>
+            🔄 <b>Post-wo :</b> Fraise Banane + Bowl bœuf<br>
+            🌙 <b>Dîner :</b> Burger protéiné maison
+          </div>
+        </div>
+        <div class="wday">
+          <div class="wday-header"><div class="wday-name">Samedi</div><div class="wday-type training">Sport léger</div></div>
+          <div class="wday-meals">
+            🌅 <b>Petit-déj :</b> Açaï Bowl brésilien<br>
+            🥗 <b>Déjeuner :</b> Bowl granola maison<br>
+            🍎 <b>Collation :</b> Muffins myrtilles<br>
+            🌙 <b>Dîner :</b> Repas libre (social)
+          </div>
+        </div>
+        <div class="wday">
+          <div class="wday-header"><div class="wday-name">Dimanche</div><div class="wday-type rest">Repos total</div></div>
+          <div class="wday-meals">
+            🌅 <b>Petit-déj :</b> Brunch — Granola + Œufs<br>
+            🥗 <b>Déjeuner :</b> Repas famille / social<br>
+            🍎 <b>Collation :</b> Smoothie santé<br>
+            🌙 <b>Dîner :</b> Léger — fromage blanc nuit
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gcard accent-green">
+      <div class="gcard-title"><span class="gicon">🍱</span> Meal Prep du dimanche — Batch cooking</div>
+      <div class="gcard-body">
+        <b>Prépare en 2h tout ce dont tu as besoin pour la semaine :</b><br><br>
+        🍗 <b>Protéines :</b> Cuire 1kg de blanc de poulet assaisonné → 5 portions congélables<br>
+        🍚 <b>Glucides :</b> Cuire 500g de riz basmati ou quinoa → 5 portions au frigo<br>
+        🥦 <b>Légumes :</b> Brocolis, courgettes, carottes vapeur → contenants hermétiques<br>
+        🧁 <b>Snacks :</b> 20 energy balls → frigo, se conserve 2 semaines<br>
+        🌾 <b>Granola :</b> 1 fournée = 10 portions → bocal hermétique<br>
+        🥣 <b>Overnight oats :</b> 3 pots préparés → prêts pour lundi/mardi/mercredi<br><br>
+        💡 Temps total : ~2h le dimanche. Économise 30-45 min par jour en semaine.
+      </div>
+    </div>
+
+  </div><!-- /gpanel-plan -->
+
+  <!-- ── TAB : RECETTES CONSEILLÉES ── -->
+  <div class="guide-panel" id="gpanel-recipes">
+
+    <div class="sec-sub">⚡ Pré-entraînement (1-2h avant)</div>
+    <div class="recipe-hl" onclick="openRecipe(7)">
+      <div class="recipe-hl-header">
+        <div class="recipe-hl-emoji">🍠🍓</div>
+        <div class="recipe-hl-info">
+          <div class="recipe-hl-name">Betterave Berry Pump</div>
+          <div class="recipe-hl-desc">Betterave + nitrates pour une pompe maximale. À consommer 1h avant la séance.</div>
+        </div>
+      </div>
+      <div class="recipe-hl-footer"><span class="green">💪 24g protéines</span><span class="orange">🔥 290 kcal</span><span>⏱️ 5 min</span></div>
+    </div>
+    <div class="recipe-hl" onclick="openRecipe(8)">
+      <div class="recipe-hl-header">
+        <div class="recipe-hl-emoji">☕⚡</div>
+        <div class="recipe-hl-info">
+          <div class="recipe-hl-name">Cold Brew Morning Kick</div>
+          <div class="recipe-hl-desc">Caféine + protéines pour une énergie explosive. Rapide, 3 min seulement.</div>
+        </div>
+      </div>
+      <div class="recipe-hl-footer"><span class="green">💪 35g protéines</span><span class="orange">🔥 250 kcal</span><span>⏱️ 3 min</span></div>
+    </div>
+    <div class="recipe-hl" onclick="openRecipe(14)">
+      <div class="recipe-hl-header">
+        <div class="recipe-hl-emoji">🥨🧂</div>
+        <div class="recipe-hl-info">
+          <div class="recipe-hl-name">Caramel Salé Dattes</div>
+          <div class="recipe-hl-desc">Dattes = glucides naturels à index moyen idéal pour l'énergie soutenue.</div>
+        </div>
+      </div>
+      <div class="recipe-hl-footer"><span class="green">💪 32g protéines</span><span class="orange">🔥 420 kcal</span><span>⏱️ 5 min</span></div>
+    </div>
+
+    <div class="sec-div"></div>
+    <div class="sec-sub">🔄 Post-entraînement (dans les 60 min)</div>
+    <div class="recipe-hl" onclick="openRecipe(1)">
+      <div class="recipe-hl-header">
+        <div class="recipe-hl-emoji">🍓🍌</div>
+        <div class="recipe-hl-info">
+          <div class="recipe-hl-name">Fraise Banane Classique</div>
+          <div class="recipe-hl-desc">Le post-workout parfait : whey rapide + glucides simples de la banane.</div>
+        </div>
+      </div>
+      <div class="recipe-hl-footer"><span class="green">💪 25g protéines</span><span class="orange">🔥 320 kcal</span><span>⏱️ 5 min</span></div>
+    </div>
+    <div class="recipe-hl" onclick="openRecipe(2)">
+      <div class="recipe-hl-header">
+        <div class="recipe-hl-emoji">🍫🥜</div>
+        <div class="recipe-hl-info">
+          <div class="recipe-hl-name">Choco-Cacahuète Bulk</div>
+          <div class="recipe-hl-desc">40g protéines, 550 kcal. Le shake de récupération pour la prise de masse.</div>
+        </div>
+      </div>
+      <div class="recipe-hl-footer"><span class="green">💪 40g protéines</span><span class="orange">🔥 550 kcal</span><span>⏱️ 5 min</span></div>
+    </div>
+    <div class="recipe-hl" onclick="openRecipe(48)">
+      <div class="recipe-hl-header">
+        <div class="recipe-hl-emoji">🍓🥛</div>
+        <div class="recipe-hl-info">
+          <div class="recipe-hl-name">Recovery Shake Fraises Lait</div>
+          <div class="recipe-hl-desc">Ratio 2:1 glucides/protéines optimal pour la récupération musculaire.</div>
+        </div>
+      </div>
+      <div class="recipe-hl-footer"><span class="green">💪 38g protéines</span><span class="orange">🔥 420 kcal</span><span>⏱️ 3 min</span></div>
+    </div>
+
+    <div class="sec-div"></div>
+    <div class="sec-sub">🌙 Avant le coucher (20-30 min avant)</div>
+    <div class="recipe-hl" onclick="openRecipe(50)">
+      <div class="recipe-hl-header">
+        <div class="recipe-hl-emoji">🌙🥛</div>
+        <div class="recipe-hl-info">
+          <div class="recipe-hl-name">Night Casein Shake Vanille</div>
+          <div class="recipe-hl-desc">Caséine = protéine à digestion lente. Nourrit tes muscles pendant 7h de sommeil.</div>
+        </div>
+      </div>
+      <div class="recipe-hl-footer"><span class="green">💪 36g protéines</span><span class="orange">🔥 280 kcal</span><span>⏱️ 3 min</span></div>
+    </div>
+    <div class="recipe-hl" onclick="openRecipe(51)">
+      <div class="recipe-hl-header">
+        <div class="recipe-hl-emoji">🍒😴</div>
+        <div class="recipe-hl-info">
+          <div class="recipe-hl-name">Cherry Sleep Smoothie</div>
+          <div class="recipe-hl-desc">Cerises = mélatonine naturelle. Fromage blanc caséine. Le combo sommeil ultime.</div>
+        </div>
+      </div>
+      <div class="recipe-hl-footer"><span class="green">💪 28g protéines</span><span class="orange">🔥 260 kcal</span><span>⏱️ 5 min</span></div>
+    </div>
+
+    <div class="sec-div"></div>
+    <div class="sec-sub">🌅 Réveil & premier repas</div>
+    <div class="recipe-hl" onclick="openRecipe(32)">
+      <div class="recipe-hl-header">
+        <div class="recipe-hl-emoji">🥣🌙</div>
+        <div class="recipe-hl-info">
+          <div class="recipe-hl-name">Overnight Oats Protéinés</div>
+          <div class="recipe-hl-desc">Prépare le soir, mange le matin. Glucides complexes + protéines au réveil.</div>
+        </div>
+      </div>
+      <div class="recipe-hl-footer"><span class="green">💪 32g protéines</span><span class="orange">🔥 450 kcal</span><span>⏱️ 5 min</span></div>
+    </div>
+    <div class="recipe-hl" onclick="openRecipe(52)">
+      <div class="recipe-hl-header">
+        <div class="recipe-hl-emoji">🥚💛</div>
+        <div class="recipe-hl-info">
+          <div class="recipe-hl-name">Egg White Sunrise Smoothie</div>
+          <div class="recipe-hl-desc">Blancs d'œufs pasteurisés + mangue pour un réveil protéiné naturel et léger.</div>
+        </div>
+      </div>
+      <div class="recipe-hl-footer"><span class="green">💪 30g protéines</span><span class="orange">🔥 230 kcal</span><span>⏱️ 5 min</span></div>
+    </div>
+
+  </div><!-- /gpanel-recipes -->
+
+  <div style="height:20px"></div>
+</div><!-- /screen-guide -->
+
+</div><!-- /screens -->
+
+<!-- BOTTOM NAV -->
+<div id="bottomnav">
+  <div class="nav-item active" id="nav-home" onclick="goHome()">
+    <span class="nav-icon">🏠</span><span>Accueil</span>
+  </div>
+  <div class="nav-item" id="nav-builder" onclick="openBuilder()">
+    <span class="nav-icon">🧪</span><span>Builder</span>
+  </div>
+  <div class="nav-item" id="nav-guide" onclick="openGuide()">
+    <span class="nav-icon">🌙</span><span>Guide</span>
+  </div>
+  <div class="nav-item" id="nav-cart" onclick="goToCart()">
+    <span class="nav-icon" style="position:relative">🛒<span class="nbadge" id="nbadge">0</span></span>
+    <span>Panier</span>
+  </div>
+  <div class="nav-item" id="nav-favs" onclick="openFavScreen()">
+    <span class="nav-icon">❤️</span><span>Favoris</span>
+  </div>
+</div>
+
+<div id="toast"></div>
+</div><!-- /app -->
+
+<script>
+// ═══════════════════════════════════════════════
+// CONSTANTS
+// ═══════════════════════════════════════════════
+const CATS=[{id:'all',label:'🌟 Tout'},{id:'smoothie',label:'🥤 Smoothies'},{id:'breakfast',label:'🍳 Petit-déj'},{id:'snack',label:'🍪 Goûter'},{id:'meal',label:'🍽️ Repas'}];
+const MOODS=[{id:'all',label:'🌟 Tous'},{id:'bulk',label:'📈 Masse'},{id:'cut',label:'✂️ Sèche'},{id:'perf',label:'⚡ Perfo'},{id:'health',label:'🌿 Santé'},{id:'quick',label:'⏱️ Rapide'},{id:'vegan',label:'🌱 Vegan'},{id:'night',label:'🌙 Soir/Nuit'}];
+const CAT_LBL={smoothie:'Smoothie',breakfast:'Petit-déj',snack:'Goûter',meal:'Repas'};
+const DIFF_LBL={easy:'Facile',medium:'Moyen',hard:'Expert'};
+const TIMING_LABELS={pre:'⚡ Pré-séance',post:'🔄 Post-séance',morning:'🌅 Matin',night:'🌙 Nuit',anytime:'⏰ Anytime'};
+const TIMING_CLASS={pre:'pre',post:'post',morning:'morning',night:'night',anytime:'anytime'};
+
+// ═══════════════════════════════════════════════
+// RECIPES DATABASE
+// ═══════════════════════════════════════════════
+const RECIPES=[
+// ── SMOOTHIES ──
+{id:1,cat:'smoothie',name:'Fraise Banane Classique',emoji:'🍓🍌',color:'linear-gradient(135deg,#3a0d1a,#1a0a0f)',protein:25,calories:320,carbs:38,fat:3,fiber:4,sugar:22,time:'5 min',diff:'easy',moods:['perf','health'],timing:['post','morning'],
+desc:'Le roi incontesté des smoothies. Simple, crémeux, efficace. Parfait en post-workout grâce aux glucides rapides de la banane.',tips:'Utilise des fraises congelées pour une texture plus épaisse sans glaçons.',tags:['#classique','#fraise','#banane','#postworkout'],
+ingredients:[{qty:'1',name:'Banane'},{qty:'150g',name:'Fraises'},{qty:'200ml',name:'Lait d\'amande'},{qty:'25g',name:'Protéine Vanille'}],
+steps:['Verser le lait dans le blender.','Ajouter fraises et banane.','Incorporer la protéine.','Mixer 60 sec jusqu\'à texture lisse.']},
+
+{id:2,cat:'smoothie',name:'Choco-Cacahuète Bulk',emoji:'🍫🥜',color:'linear-gradient(135deg,#1a0d00,#2d1a00)',protein:40,calories:550,carbs:45,fat:18,fiber:5,sugar:20,time:'5 min',diff:'easy',moods:['bulk'],timing:['post','anytime'],
+desc:'Goût de barre chocolatée, résultats de compétition. Idéal en post-workout pour la prise de masse.',tips:'Ajouter une c.à.s de flocons d\'avoine pour encore plus de calories qualitatives.',tags:['#bulk','#chocolat','#cacahuète'],
+ingredients:[{qty:'1',name:'Banane'},{qty:'2 c.à.s',name:'Beurre de Cacahuète'},{qty:'2 c.à.s',name:'Cacao en Poudre'},{qty:'250ml',name:'Lait Entier'},{qty:'30g',name:'Protéine Chocolat'}],
+steps:['Verser le lait dans le blender.','Ajouter banane et beurre de cacahuète.','Incorporer cacao et protéine.','Mixer 60 sec.']},
+
+{id:3,cat:'smoothie',name:'Green Monster Recovery',emoji:'🥬🍏',color:'linear-gradient(135deg,#0a2d0a,#1a2d0a)',protein:28,calories:310,carbs:35,fat:3,fiber:7,sugar:18,time:'5 min',diff:'easy',moods:['health','cut','vegan'],timing:['post','morning'],
+desc:'Chargé en fer grâce aux épinards, en énergie grâce à la pomme. Récupération verte.',tips:'Mixer les épinards avec le liquide seuls 20s d\'abord = texture totalement lisse.',tags:['#green','#détox','#récupération','#vegan'],
+ingredients:[{qty:'2 poignées',name:'Épinards'},{qty:'1',name:'Pomme Verte'},{qty:'½',name:'Banane'},{qty:'200ml',name:'Eau de Coco'},{qty:'25g',name:'Protéine Neutre'}],
+steps:['Commencer par l\'eau de coco.','Ajouter épinards et mixer seuls 20 sec.','Incorporer fruits et protéine.','Mixer encore 40 sec.']},
+
+{id:4,cat:'smoothie',name:'Mangue Ananas Tropique',emoji:'🥭🍍',color:'linear-gradient(135deg,#2d2000,#1a1a00)',protein:22,calories:340,carbs:52,fat:3,fiber:4,sugar:38,time:'5 min',diff:'easy',moods:['health','perf','vegan'],timing:['post','morning','anytime'],
+desc:'Vacances post-entraînement dans un verre. Vitamines C et enzymes digestives.',tips:'Ajoute une pincée de piment de Cayenne pour booster le métabolisme.',tags:['#tropical','#mangue','#ananas','#été'],
+ingredients:[{qty:'100g',name:'Mangue'},{qty:'100g',name:'Ananas'},{qty:'150g',name:'Yaourt Grec'},{qty:'150ml',name:'Jus d\'Orange'}],
+steps:['Mettre le jus d\'orange dans le blender.','Ajouter fruits et yaourt.','Mixer 60 sec. Servir bien frais !']},
+
+{id:5,cat:'smoothie',name:'Myrtille Brain Power',emoji:'🫐🧠',color:'linear-gradient(135deg,#0a0d2d,#001a2d)',protein:30,calories:360,carbs:42,fat:4,fiber:6,sugar:24,time:'5 min',diff:'easy',moods:['health','perf'],timing:['morning','anytime'],
+desc:'Riche en antioxydants pour la concentration et la récupération. Idéal pour les jours de repos.',tips:'Les myrtilles sauvages congelées ont 2x plus d\'antioxydants que les fraîches.',tags:['#myrtille','#antioxydants','#cerveau','#focus'],
+ingredients:[{qty:'150g',name:'Myrtilles'},{qty:'1 c.à.s',name:'Graines de Chia'},{qty:'200ml',name:'Lait d\'Avoine'},{qty:'25g',name:'Protéine Vanille'},{qty:'½',name:'Banane'}],
+steps:['Verser le lait d\'avoine.','Ajouter myrtilles et banane.','Incorporer chia et protéine.','Mixer 60 sec.']},
+
+{id:6,cat:'smoothie',name:'Avocat Chocolat Soyeux',emoji:'🥑🍫',color:'linear-gradient(135deg,#0d1a0d,#1a0d00)',protein:32,calories:480,carbs:28,fat:24,fiber:9,sugar:12,time:'5 min',diff:'easy',moods:['health','bulk'],timing:['night','anytime'],
+desc:'Ça paraît bizarre, c\'est extraordinaire. Bons lipides de l\'avocat pour la récupération nocturne.',tips:'L\'avocat bien mûr est essentiel. Si trop ferme, laisser 1-2 jours à température ambiante.',tags:['#avocat','#chocolat','#crémeux','#bonsgraisses'],
+ingredients:[{qty:'½',name:'Avocat'},{qty:'2 c.à.s',name:'Cacao Noir'},{qty:'200ml',name:'Lait d\'Amande'},{qty:'30g',name:'Protéine Chocolat'},{qty:'1 c.à.c',name:'Miel'}],
+steps:['Mettre le lait et l\'avocat en premier.','Ajouter cacao et miel.','Incorporer la protéine.','Mixer 60 sec jusqu\'à texture mousse.']},
+
+{id:7,cat:'smoothie',name:'Betterave Berry Pump',emoji:'🍠🍓',color:'linear-gradient(135deg,#3a001a,#1a000a)',protein:24,calories:290,carbs:40,fat:2,fiber:6,sugar:28,time:'5 min',diff:'easy',moods:['perf','health'],timing:['pre'],
+desc:'La betterave booste l\'oxyde nitrique pour une pompe musculaire de dingue. Pré-workout naturel.',tips:'Consommer 1h avant l\'entraînement pour maximiser l\'effet vasodilatateur.',tags:['#betterave','#preworkout','#pump'],
+ingredients:[{qty:'½',name:'Betterave Cuite'},{qty:'100g',name:'Fruits Rouges Mélangés'},{qty:'200ml',name:'Eau de Coco'},{qty:'20g',name:'Protéine Fruits Rouges'}],
+steps:['Verser l\'eau de coco.','Couper la betterave en cubes.','Incorporer fruits rouges et protéine.','Mixer 90 sec.']},
+
+{id:8,cat:'smoothie',name:'Cold Brew Morning Kick',emoji:'☕⚡',color:'linear-gradient(135deg,#1a1000,#0a0a0a)',protein:35,calories:250,carbs:12,fat:3,fiber:1,sugar:6,time:'3 min',diff:'easy',moods:['cut','perf','quick'],timing:['pre','morning'],
+desc:'Café + protéine du matin. Caféine pré-workout naturelle. Le combo ultime gain de temps.',tips:'Préparer le cold brew la veille pour une infusion 12-24h. Bien meilleur que l\'express.',tags:['#café','#matin','#caféine','#rapide'],
+ingredients:[{qty:'150ml',name:'Cold Brew Café'},{qty:'100ml',name:'Lait d\'Amande'},{qty:'30g',name:'Protéine Vanille'},{qty:'1 tasse',name:'Glaçons'}],
+steps:['Verser le cold brew et le lait.','Ajouter la protéine.','Remplir de glaçons.','Mixer 30 sec.']},
+
+{id:9,cat:'smoothie',name:'Matcha Zen Builder',emoji:'🍵🟢',color:'linear-gradient(135deg,#0a2d15,#0a1a0d)',protein:26,calories:280,carbs:30,fat:3,fiber:2,sugar:14,time:'5 min',diff:'easy',moods:['health','cut'],timing:['pre','morning'],
+desc:'Énergie calme du matcha (L-Théanine + caféine), réparation musculaire durable.',tips:'Toujours diluer le matcha dans de l\'eau chaude avant de l\'ajouter pour éviter les grumeaux.',tags:['#matcha','#zen','#thé','#antioxydants'],
+ingredients:[{qty:'1 c.à.c',name:'Poudre de Matcha'},{qty:'½',name:'Banane'},{qty:'200ml',name:'Lait de Soja'},{qty:'25g',name:'Protéine Vanille'}],
+steps:['Diluer le matcha dans 2 c.à.s d\'eau chaude.','Verser le lait de soja.','Ajouter banane et protéine.','Mixer 60 sec.']},
+
+{id:10,cat:'smoothie',name:'Patate Douce Cannelle',emoji:'🍠🥧',color:'linear-gradient(135deg,#2d1500,#1a0a00)',protein:28,calories:410,carbs:58,fat:3,fiber:7,sugar:20,time:'10 min',diff:'medium',moods:['bulk','perf'],timing:['pre','morning'],
+desc:'Glucides complexes pour l\'endurance, goût de tarte de Thanksgiving. Pré-workout solide.',tips:'Cuire la patate douce en grande quantité et congeler en portions pour gagner du temps.',tags:['#patatedouce','#glucides','#endurance','#hiver'],
+ingredients:[{qty:'100g',name:'Patate Douce Cuite'},{qty:'½ c.à.c',name:'Cannelle'},{qty:'½',name:'Banane'},{qty:'200ml',name:'Lait d\'Avoine'},{qty:'25g',name:'Protéine Vanille'}],
+steps:['Cuire la patate douce à l\'avance et laisser refroidir.','Verser le lait dans le blender.','Ajouter tous les ingrédients.','Mixer 90 sec pour une texture lisse.']},
+
+{id:11,cat:'smoothie',name:'Cheesecake Citron',emoji:'🍋🍰',color:'linear-gradient(135deg,#2d2a00,#1a1a00)',protein:34,calories:330,carbs:28,fat:5,fiber:2,sugar:18,time:'5 min',diff:'easy',moods:['cut','health'],timing:['anytime','night'],
+desc:'Le fromage blanc est l\'arme secrète. Caséine naturelle pour la récupération.',tips:'Mettre le fromage blanc au congélateur 20 min avant pour une texture plus épaisse.',tags:['#citron','#cheesecake','#fromageblanc','#gourmand'],
+ingredients:[{qty:'150g',name:'Fromage Blanc'},{qty:'1',name:'Citron (jus & zeste)'},{qty:'100ml',name:'Lait'},{qty:'20g',name:'Protéine Vanille'},{qty:'1 c.à.c',name:'Miel'}],
+steps:['Verser le lait et le fromage blanc.','Ajouter jus et zeste de citron.','Incorporer la protéine et le miel.','Mixer 60 sec.']},
+
+{id:12,cat:'smoothie',name:'PB & Jelly Sandwich',emoji:'🍇🍞',color:'linear-gradient(135deg,#1a001a,#1a0d00)',protein:38,calories:460,carbs:50,fat:14,fiber:5,sugar:26,time:'5 min',diff:'easy',moods:['bulk','perf'],timing:['post','anytime'],
+desc:'Nostalgie d\'enfance dans un shaker. Calorie-dense pour la masse.',tips:'Des raisins congelés donnent une texture plus crémeuse et plus froide que les frais.',tags:['#pb','#cacahuète','#nostalgie','#bulk'],
+ingredients:[{qty:'150g',name:'Raisins/Fruits Rouges Congelés'},{qty:'2 c.à.s',name:'Beurre de Cacahuète'},{qty:'200ml',name:'Lait d\'Avoine'},{qty:'30g',name:'Protéine Vanille'}],
+steps:['Verser le lait.','Ajouter les fruits congelés.','Incorporer beurre de cacahuète et protéine.','Mixer 60 sec.']},
+
+{id:13,cat:'smoothie',name:'Concombre Menthe Fresh',emoji:'🥒🌿',color:'linear-gradient(135deg,#002d1a,#001a0d)',protein:22,calories:180,carbs:14,fat:1,fiber:2,sugar:8,time:'5 min',diff:'easy',moods:['cut','health','vegan','quick'],timing:['anytime','morning'],
+desc:'Ultra-faible en calories, très hydratant. Idéal pour la sèche estivale.',tips:'Ajouter 1 c.à.c de spiruline pour un boost nutritif sans calories supplémentaires.',tags:['#concombre','#menthe','#détox','#sèche','#lowcal'],
+ingredients:[{qty:'½',name:'Concombre'},{qty:'10 feuilles',name:'Menthe Fraîche'},{qty:'½',name:'Citron Vert (jus)'},{qty:'200ml',name:'Eau'},{qty:'20g',name:'Protéine Neutre'}],
+steps:['Verser l\'eau dans le blender.','Ajouter le concombre en cubes.','Incorporer menthe, citron et protéine.','Mixer 45 sec et servir sur glace.']},
+
+{id:14,cat:'smoothie',name:'Caramel Salé Dattes',emoji:'🥨🧂',color:'linear-gradient(135deg,#2d2000,#1a1000)',protein:32,calories:420,carbs:54,fat:5,fiber:5,sugar:36,time:'5 min',diff:'easy',moods:['bulk','perf'],timing:['pre','anytime'],
+desc:'Dattes = glucides naturels idéaux avant la séance. Pour les envies de cheat day sans les macros du cheat day.',tips:'Les dattes Medjool sont les plus sucrées et crémeuses. Tremper 10 min si trop sèches.',tags:['#caramel','#dattes','#gourmand','#bulk'],
+ingredients:[{qty:'1',name:'Banane Congelée'},{qty:'2',name:'Dattes Medjool'},{qty:'Pincée',name:'Fleur de Sel'},{qty:'200ml',name:'Lait d\'Amande'},{qty:'25g',name:'Protéine Caramel'}],
+steps:['Dénoyauter les dattes.','Verser le lait dans le blender.','Ajouter banane, dattes, sel et protéine.','Mixer 60 sec.']},
+
+{id:15,cat:'smoothie',name:'Açaï Bowl Brésilien',emoji:'🫐🍒',color:'linear-gradient(135deg,#2d0030,#1a0020)',protein:18,calories:380,carbs:58,fat:10,fiber:8,sugar:28,time:'8 min',diff:'medium',moods:['health','vegan'],timing:['morning','anytime'],
+desc:'Le superaliment brésilien. Riche en antioxydants, servi en bowl épais.',tips:'Le secret : très peu de liquide. La texture doit tenir debout à la cuillère.',tags:['#açai','#brésil','#bowl','#superaliment','#instagram'],
+ingredients:[{qty:'100g',name:'Pulpe d\'Açaï Congelée'},{qty:'1',name:'Banane Congelée'},{qty:'50ml',name:'Lait d\'Amande'},{qty:'Toppings',name:'Granola, Noix de Coco, Fruits Frais'}],
+steps:['Mixer açaï et banane avec très peu de lait.','La texture doit être très épaisse.','Verser dans un bol.','Garnir de granola, coco et fruits frais.']},
+
+{id:16,cat:'smoothie',name:'Lassi à la Mangue',emoji:'🥭🧡',color:'linear-gradient(135deg,#2d1800,#1a0d00)',protein:14,calories:310,carbs:50,fat:6,fiber:3,sugar:42,time:'5 min',diff:'easy',moods:['health'],timing:['morning','anytime'],
+desc:'Le classique indien rafraîchissant à base de yaourt.',tips:'Cardamome authentique moulue fraîche = toute la différence avec la poudre.',tags:['#inde','#lassi','#mangue','#yaourt','#traditionnel'],
+ingredients:[{qty:'200g',name:'Yaourt Nature'},{qty:'150g',name:'Mangue'},{qty:'2 c.à.s',name:'Miel'},{qty:'Pincée',name:'Cardamome'},{qty:'100ml',name:'Lait'}],
+steps:['Mettre le yaourt et le lait dans le blender.','Ajouter la mangue et le miel.','Saupoudrer de cardamome.','Mixer 45 sec. Servir très frais.']},
+
+{id:17,cat:'smoothie',name:'Horchata Protéinée',emoji:'🌾🤍',color:'linear-gradient(135deg,#1a1a0d,#0d0d0a)',protein:26,calories:290,carbs:32,fat:6,fiber:3,sugar:18,time:'8 min',diff:'medium',moods:['health'],timing:['morning','anytime'],
+desc:'Le smoothie mexicain traditionnel revisité avec des protéines.',tips:'La vraie horchata se fait avec du riz trempé 8h. Ici on triche avec du lait de riz !',tags:['#mexique','#horchata','#cannelle','#traditionnel'],
+ingredients:[{qty:'200ml',name:'Lait de Riz'},{qty:'1 c.à.c',name:'Cannelle'},{qty:'1 c.à.s',name:'Amandes en Poudre'},{qty:'1 c.à.s',name:'Miel'},{qty:'25g',name:'Protéine Vanille'},{qty:'Glaçons',name:''}],
+steps:['Verser le lait de riz dans le blender.','Ajouter amandes, cannelle et miel.','Incorporer la protéine.','Mixer 45 sec sur glaçons.']},
+
+{id:18,cat:'smoothie',name:'Dalgona Coffee Smoothie',emoji:'☕🫧',color:'linear-gradient(135deg,#1a0d00,#0a0500)',protein:30,calories:260,carbs:20,fat:4,fiber:1,sugar:14,time:'8 min',diff:'medium',moods:['cut','perf'],timing:['pre','morning'],
+desc:'La tendance TikTok transformée en smoothie protéiné. Caféine pré-workout naturelle.',tips:'Fouetter café, sucre et eau chaude jusqu\'à texture très mousseuse et ferme.',tags:['#dalgona','#tiktok','#café','#tendance'],
+ingredients:[{qty:'2 c.à.s',name:'Café Instantané'},{qty:'2 c.à.s',name:'Sucre'},{qty:'2 c.à.s',name:'Eau Chaude'},{qty:'250ml',name:'Lait Froid'},{qty:'25g',name:'Protéine Vanille'},{qty:'Glaçons',name:''}],
+steps:['Fouetter café, sucre et eau chaude jusqu\'à consistance mousseuse.','Mixer lait, glaçons et protéine.','Verser le lait dans le verre.','Déposer la mousse café sur le dessus.']},
+
+{id:19,cat:'smoothie',name:'Taro Bubble Tea Smoothie',emoji:'🧋💜',color:'linear-gradient(135deg,#1a0020,#0d0015)',protein:20,calories:350,carbs:52,fat:8,fiber:3,sugar:24,time:'10 min',diff:'medium',moods:['health'],timing:['anytime'],
+desc:'La tendance asiatique en version protéinée. Couleur violette naturelle.',tips:'La poudre de taro donne une couleur plus intense. Le taro frais demande plus de mixage.',tags:['#taro','#bubbletea','#asie','#violet','#trendy'],
+ingredients:[{qty:'100g',name:'Taro Cuit'},{qty:'200ml',name:'Lait de Coco'},{qty:'1 c.à.s',name:'Sirop de Vanille'},{qty:'20g',name:'Protéine Vanille'},{qty:'Perles de Tapioca',name:'(optionnel)'}],
+steps:['Cuire les perles de tapioca si utilisées.','Mixer taro, lait de coco et sirop.','Ajouter la protéine et remixer.','Ajouter les perles dans le verre et verser le smoothie.']},
+
+{id:20,cat:'smoothie',name:'Pink Dragon Pitaya',emoji:'🐉🩷',color:'linear-gradient(135deg,#3a0020,#1a0010)',protein:24,calories:260,carbs:36,fat:2,fiber:4,sugar:22,time:'5 min',diff:'easy',moods:['health','vegan'],timing:['morning','anytime'],
+desc:'Le smoothie Instagram par excellence. Couleur fuchsia naturelle à couper le souffle.',tips:'Pitaya rouge = rose intense. Pitaya blanc = jaune pâle. Bien choisir pour la couleur !',tags:['#pitaya','#dragonfruit','#rose','#instagram','#vegan'],
+ingredients:[{qty:'100g',name:'Pitaya Rouge Congelé'},{qty:'1',name:'Banane'},{qty:'150ml',name:'Lait de Coco'},{qty:'20g',name:'Protéine Vanille'}],
+steps:['Mettre le lait de coco dans le blender.','Ajouter pitaya et banane.','Incorporer la protéine.','Mixer 60 sec. Admirer la couleur avant de boire !']},
+
+{id:21,cat:'smoothie',name:'Golden Milk Turmeric',emoji:'🌟🫚',color:'linear-gradient(135deg,#2d1a00,#1a1000)',protein:20,calories:240,carbs:22,fat:10,fiber:2,sugar:14,time:'5 min',diff:'easy',moods:['health','vegan'],timing:['night','anytime'],
+desc:'Le lait doré ayurvédique anti-inflammatoire en version froide. Idéal en récupération.',tips:'Le poivre noir est INDISPENSABLE : il augmente l\'absorption de la curcumine de 2000%.',tags:['#turmeric','#curcuma','#ayurvédique','#antiinflammatoire'],
+ingredients:[{qty:'250ml',name:'Lait de Coco'},{qty:'1 c.à.c',name:'Curcuma'},{qty:'½ c.à.c',name:'Cannelle'},{qty:'Pincée',name:'Poivre Noir'},{qty:'1 c.à.c',name:'Miel'},{qty:'20g',name:'Protéine Vanille'}],
+steps:['Mélanger toutes les épices dans le lait de coco.','Verser dans le blender avec la protéine.','Ajouter le miel.','Mixer 30 sec. Servir frais ou chaud.']},
+
+{id:22,cat:'smoothie',name:'Peanut Butter Elvis',emoji:'🍌🎸',color:'linear-gradient(135deg,#1a0a00,#0d0500)',protein:36,calories:510,carbs:52,fat:18,fiber:5,sugar:30,time:'5 min',diff:'easy',moods:['bulk'],timing:['post','anytime'],
+desc:'Le smoothie préféré du King. Banane, beurre de cacahuète — ultra calorie-dense pour la masse.',tips:'Elvis ajoutait du bacon croustillant dans son sandwich. Bizarre mais génial.',tags:['#elvis','#banane','#pb','#légendaire'],
+ingredients:[{qty:'2',name:'Bananes Congelées'},{qty:'3 c.à.s',name:'Beurre de Cacahuète'},{qty:'200ml',name:'Lait Entier'},{qty:'1 c.à.s',name:'Miel'},{qty:'25g',name:'Protéine Vanille'},{qty:'Option',name:'Bacon Croustillant Émietté'}],
+steps:['Verser le lait dans le blender.','Ajouter bananes, beurre de cacahuète et miel.','Incorporer la protéine.','Mixer 60 sec. Garnir de bacon si souhaité.']},
+
+{id:23,cat:'smoothie',name:'Spinach Pineapple Detox',emoji:'🍍🌿',color:'linear-gradient(135deg,#002d0d,#001a08)',protein:22,calories:220,carbs:30,fat:2,fiber:5,sugar:20,time:'5 min',diff:'easy',moods:['health','cut','vegan'],timing:['morning','anytime'],
+desc:'Le détox vert le plus populaire des États-Unis. La bromélaïne de l\'ananas aide à digérer les protéines.',tips:'L\'ananas contient de la bromélaïne qui aide à la digestion des protéines.',tags:['#détox','#ananas','#vert','#américain','#vegan'],
+ingredients:[{qty:'2 poignées',name:'Épinards Frais'},{qty:'150g',name:'Ananas'},{qty:'1',name:'Pomme Verte'},{qty:'1 morceau',name:'Gingembre Frais'},{qty:'200ml',name:'Eau de Coco'},{qty:'20g',name:'Protéine Neutre'}],
+steps:['Verser l\'eau de coco.','Mixer les épinards avec le liquide 20 sec.','Ajouter ananas, pomme et gingembre.','Incorporer la protéine. Mixer 60 sec.']},
+
+{id:24,cat:'smoothie',name:'Raspberry Beet Beauty',emoji:'🩷🍠',color:'linear-gradient(135deg,#2d0015,#1a000d)',protein:26,calories:280,carbs:32,fat:3,fiber:7,sugar:20,time:'5 min',diff:'easy',moods:['health','cut'],timing:['morning','anytime'],
+desc:'Betterave pour le teint, framboises pour les antioxydants. Anti-inflammatoire puissant.',tips:'Les pigments de betterave (bétalaïnes) sont de puissants anti-inflammatoires naturels.',tags:['#beauté','#framboises','#betterave','#antioxydants'],
+ingredients:[{qty:'100g',name:'Framboises'},{qty:'½',name:'Betterave Cuite'},{qty:'1',name:'Orange (jus)'},{qty:'200ml',name:'Lait d\'Amande'},{qty:'20g',name:'Protéine Vanille'}],
+steps:['Verser le lait et le jus d\'orange.','Ajouter betterave et framboises.','Incorporer la protéine.','Mixer 60 sec. La couleur est spectaculaire !']},
+
+{id:25,cat:'smoothie',name:'Blue Spirulina Mermaid',emoji:'🧜‍♀️💙',color:'linear-gradient(135deg,#00102d,#001a20)',protein:24,calories:240,carbs:30,fat:5,fiber:3,sugar:16,time:'5 min',diff:'medium',moods:['health','vegan'],timing:['morning','anytime'],
+desc:'Le smoothie sirène tendance. Bleu ocean naturel grâce à la spiruline bleue.',tips:'La spiruline bleue n\'a pas de goût contrairement à la verte. Idéale pour les recettes sucrées.',tags:['#spiruline','#sirène','#bleu','#superaliment','#instagram'],
+ingredients:[{qty:'1 c.à.c',name:'Spiruline Bleue'},{qty:'1',name:'Banane Congelée'},{qty:'100g',name:'Ananas'},{qty:'200ml',name:'Lait de Coco'},{qty:'20g',name:'Protéine Vanille'}],
+steps:['Verser le lait de coco.','Ajouter banane et ananas.','Incorporer la protéine et la spiruline bleue.','Mixer 60 sec.']},
+
+{id:26,cat:'smoothie',name:'Cinnamon Roll Smoothie',emoji:'🌀🍂',color:'linear-gradient(135deg,#1a0d00,#0d0800)',protein:30,calories:380,carbs:48,fat:10,fiber:5,sugar:22,time:'5 min',diff:'easy',moods:['bulk'],timing:['morning','anytime'],
+desc:'Goût de viennoiserie dans un verre. Parfait pour le petit-déj masse.',tips:'Beurre de cajou = goût plus doux que le beurre d\'amande. Parfait avec la cannelle.',tags:['#cannelle','#cinnamonroll','#viennoiserie','#confort'],
+ingredients:[{qty:'1',name:'Banane Congelée'},{qty:'50g',name:'Flocons d\'Avoine'},{qty:'1 c.à.c',name:'Cannelle'},{qty:'2 c.à.s',name:'Beurre de Cajou'},{qty:'250ml',name:'Lait d\'Avoine'},{qty:'25g',name:'Protéine Vanille'}],
+steps:['Verser le lait d\'avoine.','Ajouter banane, flocons et beurre de cajou.','Incorporer la cannelle et la protéine.','Mixer 90 sec jusqu\'à texture ultralisse.']},
+
+{id:27,cat:'smoothie',name:'Watermelon Mint Cooler',emoji:'🍉❄️',color:'linear-gradient(135deg,#2d0010,#1a000a)',protein:18,calories:190,carbs:28,fat:1,fiber:2,sugar:22,time:'3 min',diff:'easy',moods:['cut','health','vegan','quick'],timing:['post','anytime'],
+desc:'La fraîcheur estivale absolue. Réhydratation post-workout parfaite.',tips:'La pastèque est 92% d\'eau. Idéale après un sport en plein air sous la chaleur.',tags:['#pastèque','#été','#frais','#hydratation','#vegan'],
+ingredients:[{qty:'300g',name:'Pastèque (sans pépins)'},{qty:'10 feuilles',name:'Menthe Fraîche'},{qty:'½',name:'Citron Vert (jus)'},{qty:'Glaçons',name:''},{qty:'15g',name:'Protéine Neutre'}],
+steps:['Mettre la pastèque et les glaçons dans le blender.','Ajouter la menthe et le citron vert.','Incorporer la protéine.','Mixer 30 sec. Boire immédiatement.']},
+
+{id:28,cat:'smoothie',name:'Cookies & Cream Shake',emoji:'🍪🤍',color:'linear-gradient(135deg,#0a0a0a,#1a1a1a)',protein:38,calories:490,carbs:52,fat:14,fiber:2,sugar:28,time:'5 min',diff:'easy',moods:['bulk'],timing:['post','anytime'],
+desc:'Le cheat meal qui ne l\'est pas vraiment. Ultra-satisfaisant post-workout.',tips:'Ne pas trop mixer les biscuits. De petits morceaux croustillants = expérience bien meilleure.',tags:['#cookies','#oreo','#gourmand','#bulk','#cheatday'],
+ingredients:[{qty:'200ml',name:'Lait Entier'},{qty:'2 boules',name:'Yaourt Glacé Vanille'},{qty:'30g',name:'Protéine Cookies & Cream'},{qty:'3',name:'Oreos'},{qty:'Poignée',name:'Glaçons'}],
+steps:['Mettre le lait et le yaourt glacé.','Ajouter les biscuits.','Incorporer la protéine.','Mixer avec les glaçons 45 sec.']},
+
+{id:29,cat:'smoothie',name:'Kiwi Gingembre Boost',emoji:'🥝⚡',color:'linear-gradient(135deg,#0a1a00,#001a0a)',protein:22,calories:240,carbs:34,fat:2,fiber:5,sugar:20,time:'5 min',diff:'easy',moods:['health','perf','vegan'],timing:['morning','post'],
+desc:'Explosion de vitamine C et anti-inflammatoires naturels. Super pour l\'immunité.',tips:'Le kiwi gold a 2x plus de vitamine C que l\'orange. Il est aussi plus sucré.',tags:['#kiwi','#gingembre','#vitamineC','#immunité'],
+ingredients:[{qty:'2',name:'Kiwis'},{qty:'1 morceau',name:'Gingembre Frais (2cm)'},{qty:'½',name:'Citron'},{qty:'200ml',name:'Eau de Coco'},{qty:'20g',name:'Protéine Neutre'},{qty:'Glaçons',name:''}],
+steps:['Peler et couper les kiwis.','Verser l\'eau de coco dans le blender.','Ajouter kiwis, gingembre et citron.','Incorporer la protéine. Mixer 60 sec.']},
+
+{id:30,cat:'smoothie',name:'Banana Bread Smoothie',emoji:'🍌🍞',color:'linear-gradient(135deg,#1a1000,#0d0800)',protein:28,calories:390,carbs:50,fat:8,fiber:5,sugar:26,time:'5 min',diff:'easy',moods:['bulk','health'],timing:['morning','pre'],
+desc:'Le goût du banana bread moelleux, prêt en 5 minutes. Glucides lents et rapides pour l\'énergie.',tips:'Banane très mûre (avec des taches noires) = plus sucrée et plus crémeuse.',tags:['#bananabread','#avoine','#noix','#confort'],
+ingredients:[{qty:'2',name:'Bananes Très Mûres'},{qty:'40g',name:'Flocons d\'Avoine'},{qty:'1 c.à.s',name:'Noix Concassées'},{qty:'½ c.à.c',name:'Vanille Liquide'},{qty:'Pincée',name:'Cannelle & Noix de Muscade'},{qty:'200ml',name:'Lait d\'Avoine'}],
+steps:['Verser le lait dans le blender.','Ajouter bananes, flocons et épices.','Incorporer la vanille.','Mixer 60 sec, garnir de noix.']},
+
+// ── PETIT-DÉJEUNER ──
+{id:31,cat:'breakfast',name:'Pancakes Protéinés',emoji:'🥞💪',color:'linear-gradient(135deg,#2d1800,#1a0e00)',protein:35,calories:420,carbs:42,fat:10,fiber:4,sugar:12,time:'15 min',diff:'easy',moods:['bulk','perf'],timing:['morning'],
+desc:'Moelleux, dorés, et bourrés de protéines. Le meilleur déjeuner du monde.',tips:'Ne pas trop mélanger la pâte, quelques grumeaux = pancakes plus moelleux.',tags:['#pancakes','#protéines','#weekend','#petit-déj'],
+ingredients:[{qty:'2',name:'Œufs'},{qty:'1',name:'Banane Mûre'},{qty:'30g',name:'Protéine Vanille'},{qty:'50g',name:'Flocons d\'Avoine'},{qty:'100ml',name:'Lait'},{qty:'1 c.à.c',name:'Levure Chimique'}],
+steps:['Écraser la banane en purée.','Ajouter œufs et lait, mélanger.','Incorporer flocons, protéine et levure.','Cuire 2-3 min par face à feu moyen.','Servir avec miel ou fruits frais.']},
+
+{id:32,cat:'breakfast',name:'Overnight Oats Protéinés',emoji:'🥣🌙',color:'linear-gradient(135deg,#001a2d,#00102d)',protein:32,calories:450,carbs:58,fat:6,fiber:8,sugar:20,time:'5 min (la veille)',diff:'easy',moods:['perf','health'],timing:['morning'],
+desc:'Prépare le soir, déguste le matin. La paresse récompensée. Glucides complexes au réveil.',tips:'Ajouter les fruits le matin seulement pour qu\'ils restent frais et la texture croquante.',tags:['#overnight','#mealprep','#flocons','#santé'],
+ingredients:[{qty:'80g',name:'Flocons d\'Avoine'},{qty:'250ml',name:'Lait'},{qty:'25g',name:'Protéine Vanille'},{qty:'1 c.à.s',name:'Graines de Chia'},{qty:'1 c.à.s',name:'Miel'},{qty:'Garniture',name:'Fruits Frais'}],
+steps:['Mélanger flocons, lait, chia et miel dans un pot.','Incorporer la protéine sans grumeaux.','Fermer et mettre au frigo toute la nuit.','Le matin, garnir de fruits frais.']},
+
+{id:33,cat:'breakfast',name:'Omelette Feta Épinards',emoji:'🍳🥬',color:'linear-gradient(135deg,#1a1a00,#0a1a0a)',protein:38,calories:380,carbs:6,fat:24,fiber:2,sugar:2,time:'10 min',diff:'easy',moods:['cut','health'],timing:['morning'],
+desc:'Légère, savoureuse, prête en 10 minutes. Protéines complètes + fer.',tips:'Feu doux = omelette baveuse à l\'intérieur. Le secret des chefs.',tags:['#omelette','#œufs','#protéines','#ketofriendly'],
+ingredients:[{qty:'3',name:'Œufs'},{qty:'50g',name:'Feta Émiettée'},{qty:'1 poignée',name:'Épinards Frais'},{qty:'½',name:'Poivron Rouge'},{qty:'1 c.à.s',name:'Huile d\'Olive'}],
+steps:['Battre les œufs avec sel et poivre.','Faire revenir le poivron 2 min.','Ajouter les épinards 1 min.','Verser les œufs et cuire à feu doux.','Parsemer de feta avant de plier.']},
+
+{id:34,cat:'breakfast',name:'Toast Avocat Œuf Poché',emoji:'🥑🍞',color:'linear-gradient(135deg,#0a2d0d,#0a0f00)',protein:28,calories:390,carbs:28,fat:22,fiber:8,sugar:4,time:'12 min',diff:'medium',moods:['health'],timing:['morning'],
+desc:'L\'incontournable du brunch. Acides gras essentiels + protéines pour un réveil complet.',tips:'Ajouter un trait de vinaigre blanc dans l\'eau de pochage pour un œuf bien formé.',tags:['#avocat','#brunch','#oeufs','#trendy'],
+ingredients:[{qty:'2 tranches',name:'Pain Complet'},{qty:'1',name:'Avocat Mûr'},{qty:'2',name:'Œufs'},{qty:'½',name:'Citron (jus)'},{qty:'Pincée',name:'Piment Fumé'}],
+steps:['Faire griller le pain.','Écraser l\'avocat avec citron, sel et poivre.','Pocher les œufs 3 min dans eau frémissante + vinaigre.','Tartiner l\'avocat sur le pain.','Poser l\'œuf poché et saupoudrer de piment.']},
+
+{id:35,cat:'breakfast',name:'Porridge Choco-Banane',emoji:'🍫🌡️',color:'linear-gradient(135deg,#1a0a00,#0a0500)',protein:22,calories:400,carbs:58,fat:8,fiber:6,sugar:22,time:'10 min',diff:'easy',moods:['bulk','health'],timing:['morning'],
+desc:'Chaud, réconfortant, chocolaté. Le câlin du matin en version healthy.',tips:'Cuire l\'avoine dans du lait plutôt que de l\'eau = goût 10x meilleur.',tags:['#porridge','#chocolat','#hiver','#confort','#réconfort'],
+ingredients:[{qty:'80g',name:'Flocons d\'Avoine'},{qty:'250ml',name:'Lait'},{qty:'1 c.à.s',name:'Cacao Noir'},{qty:'1',name:'Banane'},{qty:'20g',name:'Protéine Chocolat'},{qty:'1 c.à.c',name:'Beurre de Cacahuète'}],
+steps:['Porter le lait à ébullition douce.','Ajouter flocons et cuire 5 min.','Hors du feu, incorporer cacao et banane écrasée.','Ajouter la protéine, bien mélanger.','Garnir de banane et beurre de cacahuète.']},
+
+{id:36,cat:'breakfast',name:'Bowl Granola Maison',emoji:'🥣✨',color:'linear-gradient(135deg,#2d1a00,#1a0d00)',protein:20,calories:480,carbs:62,fat:16,fiber:7,sugar:18,time:'25 min',diff:'medium',moods:['health'],timing:['morning'],
+desc:'Granola croustillant fait maison, bien meilleur que le commerce.',tips:'Étaler finement sur la plaque et ne pas remuer les 10 premières minutes = clusters parfaits.',tags:['#granola','#maison','#mealprep','#croustillant'],
+ingredients:[{qty:'200g',name:'Flocons d\'Avoine'},{qty:'3 c.à.s',name:'Miel'},{qty:'2 c.à.s',name:'Huile de Coco'},{qty:'50g',name:'Amandes & Noix'},{qty:'30g',name:'Graines de Courge'},{qty:'Pour servir',name:'Yaourt Grec & Fruits'}],
+steps:['Préchauffer le four à 170°C.','Mélanger flocons, miel, huile et graines.','Étaler sur plaque et cuire 20 min en remuant à mi-cuisson.','Laisser refroidir (il durcit en refroidissant).','Servir avec yaourt grec et fruits frais.']},
+
+// ── GOÛTER ──
+{id:37,cat:'snack',name:'Energy Balls Avoine-Coco',emoji:'⚪🥥',color:'linear-gradient(135deg,#001a1a,#001212)',protein:18,calories:280,carbs:30,fat:12,fiber:4,sugar:14,time:'15 min',diff:'easy',moods:['perf','health'],timing:['pre','anytime'],
+desc:'Petites bombes d\'énergie sans cuisson. Idéales avant le sport.',tips:'Conserver jusqu\'à 2 semaines au frigo ou 3 mois au congélateur.',tags:['#energyballs','#preworkout','#sanscuisson','#mealprep'],
+ingredients:[{qty:'150g',name:'Flocons d\'Avoine'},{qty:'3 c.à.s',name:'Beurre de Cacahuète'},{qty:'2 c.à.s',name:'Miel'},{qty:'20g',name:'Protéine Vanille'},{qty:'30g',name:'Noix de Coco Râpée'},{qty:'50g',name:'Pépites de Chocolat'}],
+steps:['Mélanger tous les ingrédients dans un bol.','Ajouter 1 c.à.s d\'eau si trop sec.','Former des boules de la taille d\'une noix.','Rouler dans la noix de coco.','Réfrigérer 30 min.']},
+
+{id:38,cat:'snack',name:'Muffins Protéinés Myrtille',emoji:'🫐🧁',color:'linear-gradient(135deg,#0a0d2d,#050510)',protein:14,calories:210,carbs:26,fat:6,fiber:4,sugar:10,time:'25 min',diff:'easy',moods:['health'],timing:['anytime'],
+desc:'Moelleux, gourmands, sans sucre raffiné. Pour 6 muffins.',tips:'Enrober les myrtilles de farine avant de les ajouter évite qu\'elles tombent au fond.',tags:['#muffins','#myrtilles','#healthy','#cuisson'],
+ingredients:[{qty:'2',name:'Œufs'},{qty:'1',name:'Banane Mûre'},{qty:'100g',name:'Flocons d\'Avoine Mixés'},{qty:'25g',name:'Protéine Vanille'},{qty:'100g',name:'Myrtilles'},{qty:'1 c.à.c',name:'Levure Chimique'}],
+steps:['Préchauffer le four à 180°C.','Écraser la banane et battre avec les œufs.','Incorporer farine d\'avoine, protéine et levure.','Ajouter délicatement les myrtilles.','Cuire 18-20 min dans 6 moules à muffins.']},
+
+{id:39,cat:'snack',name:'Rice Cakes PB & Banane',emoji:'🍌🥜',color:'linear-gradient(135deg,#2d2000,#1a1200)',protein:16,calories:310,carbs:38,fat:12,fiber:3,sugar:16,time:'3 min',diff:'easy',moods:['perf','quick'],timing:['pre','anytime'],
+desc:'Le classique des bodybuilders. Rapide, efficace, délicieux.',tips:'Fleur de sel sur le beurre de cacahuète = différence gustative incroyable.',tags:['#ricecakes','#pb','#bodybuilder','#rapide'],
+ingredients:[{qty:'3',name:'Galettes de Riz'},{qty:'2 c.à.s',name:'Beurre de Cacahuète'},{qty:'1',name:'Banane'},{qty:'1 c.à.c',name:'Miel'},{qty:'Pincée',name:'Fleur de Sel'}],
+steps:['Tartiner généreusement les galettes.','Trancher la banane finement.','Disposer les tranches de banane.','Drizzler de miel et finir avec la fleur de sel.']},
+
+{id:40,cat:'snack',name:'Smoothie Bowl Tropical',emoji:'🍍🎨',color:'linear-gradient(135deg,#1a2d00,#0a1a00)',protein:26,calories:380,carbs:52,fat:5,fiber:6,sugar:32,time:'10 min',diff:'medium',moods:['health','vegan'],timing:['morning','anytime'],
+desc:'Plus épais qu\'un smoothie, mange-le à la cuillère avec des toppings colorés.',tips:'La clé : TRÈS peu de liquide. Si tu dois incliner le blender, tu en as mis trop.',tags:['#bowl','#tropical','#instagram','#coloré'],
+ingredients:[{qty:'150g',name:'Mangue Congelée'},{qty:'100g',name:'Ananas'},{qty:'100ml',name:'Lait de Coco'},{qty:'25g',name:'Protéine Vanille'},{qty:'Toppings',name:'Granola, Coco, Fruits Frais'}],
+steps:['Mixer mangue, ananas et lait de coco jusqu\'à texture très épaisse.','Ajouter la protéine et remixer.','Verser dans un bol.','Décorer avec granola et fruits. Manger vite !']},
+
+{id:41,cat:'snack',name:'Yaourt Grec Épicé',emoji:'🥣🌶️',color:'linear-gradient(135deg,#2d0000,#1a0000)',protein:20,calories:190,carbs:14,fat:2,fiber:1,sugar:12,time:'5 min',diff:'easy',moods:['cut','quick'],timing:['anytime'],
+desc:'Le goûter le plus rapide et le plus protéiné. Prêt en 5 min.',tips:'Le yaourt grec 0% a autant de protéines que le plein gras avec 60% moins de lipides.',tags:['#yaourt','#grec','#rapide','#lowcal'],
+ingredients:[{qty:'250g',name:'Yaourt Grec 0%'},{qty:'1 c.à.s',name:'Miel'},{qty:'1 c.à.c',name:'Cannelle'},{qty:'30g',name:'Amandes Effilées'},{qty:'1 poignée',name:'Fruits Rouges'}],
+steps:['Verser le yaourt dans un bol.','Drizzler le miel sur le dessus.','Saupoudrer de cannelle.','Parsemer d\'amandes et de fruits rouges. Déguster !']},
+
+// ── REPAS ──
+{id:42,cat:'meal',name:'Poulet Riz Légumes',emoji:'🍗🍚',color:'linear-gradient(135deg,#1a1200,#0a0a00)',protein:52,calories:520,carbs:58,fat:8,fiber:6,sugar:4,time:'25 min',diff:'easy',moods:['bulk','perf','cut'],timing:['post','anytime'],
+desc:'Le repas d\'athlète par excellence. Simple, efficace, indémodable.',tips:'Cuire plusieurs blancs de poulet d\'un coup et congeler par portion = meal prep parfait.',tags:['#poulet','#riz','#mealprep','#bodybuilder','#classique'],
+ingredients:[{qty:'200g',name:'Blanc de Poulet'},{qty:'150g',name:'Riz Basmati'},{qty:'200g',name:'Brocolis'},{qty:'1 c.à.s',name:'Huile d\'Olive'},{qty:'1 c.à.c',name:'Paprika'},{qty:'Sel, Ail',name:''}],
+steps:['Faire cuire le riz selon le paquet.','Assaisonner le poulet avec paprika, sel et ail.','Cuire le poulet 6-7 min par face.','Cuire les brocolis à la vapeur 5 min.','Dresser riz, poulet tranché et légumes.']},
+
+{id:43,cat:'meal',name:'Pasta Saumon Épinards',emoji:'🍝🐟',color:'linear-gradient(135deg,#001a2d,#001a1a)',protein:45,calories:580,carbs:62,fat:16,fiber:5,sugar:4,time:'20 min',diff:'easy',moods:['perf','health'],timing:['post','anytime'],
+desc:'Riche en oméga-3 et en protéines. Le repas récup idéal post-entraînement.',tips:'Saumon sauvage > saumon d\'élevage pour le ratio oméga-3/oméga-6.',tags:['#saumon','#pâtes','#omega3','#récupération'],
+ingredients:[{qty:'150g',name:'Pâtes Complètes'},{qty:'180g',name:'Filet de Saumon'},{qty:'2 poignées',name:'Épinards Frais'},{qty:'100ml',name:'Crème Légère'},{qty:'½',name:'Citron (jus)'},{qty:'Aneth',name:''}],
+steps:['Cuire les pâtes al dente.','Cuire le saumon 4 min par face et émietter.','Faire tomber les épinards dans la même poêle.','Ajouter crème et citron.','Mélanger avec pâtes et saumon. Finir à l\'aneth.']},
+
+{id:44,cat:'meal',name:'Bowl Bœuf Teriyaki',emoji:'🥩🍱',color:'linear-gradient(135deg,#1a0000,#2d0a00)',protein:48,calories:560,carbs:50,fat:14,fiber:3,sugar:16,time:'20 min',diff:'medium',moods:['bulk','perf'],timing:['post','anytime'],
+desc:'Sucré-salé japonais sur lit de riz. Un régal absolu post-workout.',tips:'Laisser mariner la viande 30 min dans la sauce teriyaki avant cuisson pour plus de goût.',tags:['#bœuf','#teriyaki','#japonais','#bowl'],
+ingredients:[{qty:'200g',name:'Bifteck ou Rumsteak'},{qty:'150g',name:'Riz Japonais'},{qty:'3 c.à.s',name:'Sauce Soja'},{qty:'1 c.à.s',name:'Miel'},{qty:'1 c.à.s',name:'Mirin'},{qty:'Sésame',name:''}],
+steps:['Cuire le riz japonais.','Mélanger soja, miel et mirin.','Saisir le bœuf 3 min par face à feu vif.','Verser la sauce et caraméliser 1-2 min.','Servir sur riz, garnir de sésame.']},
+
+{id:45,cat:'meal',name:'Lentilles Curry Épinards',emoji:'🫘🌿',color:'linear-gradient(135deg,#1a0d00,#0a0500)',protein:28,calories:420,carbs:58,fat:12,fiber:14,sugar:8,time:'30 min',diff:'easy',moods:['health','vegan'],timing:['anytime'],
+desc:'Végétarien, ultra-riche en protéines végétales. Saveur intense.',tips:'Les lentilles corail ne nécessitent pas de trempage et cuisent en 20 min seulement.',tags:['#lentilles','#curry','#vegan','#végétarien','#inde'],
+ingredients:[{qty:'200g',name:'Lentilles Corail'},{qty:'400ml',name:'Lait de Coco'},{qty:'2',name:'Tomates'},{qty:'2 poignées',name:'Épinards'},{qty:'2 c.à.c',name:'Curry en Poudre'},{qty:'1',name:'Oignon + 2 gousses Ail'}],
+steps:['Faire revenir oignon et ail 3 min.','Ajouter le curry, cuire 1 min.','Incorporer tomates, lentilles et lait de coco.','Cuire 20 min à feu doux.','Ajouter les épinards en fin de cuisson.']},
+
+{id:46,cat:'meal',name:'Burger Protéiné Maison',emoji:'🍔💪',color:'linear-gradient(135deg,#2d1000,#1a0800)',protein:55,calories:650,carbs:40,fat:22,fiber:4,sugar:8,time:'20 min',diff:'medium',moods:['bulk'],timing:['post','anytime'],
+desc:'Tout le plaisir du burger, avec les macros d\'un athlète.',tips:'Ne pas écraser le steak pendant la cuisson ! Tu perds tout le jus et la saveur.',tags:['#burger','#bœuf','#maison','#gourmand'],
+ingredients:[{qty:'200g',name:'Bœuf Haché 5%'},{qty:'1',name:'Œuf'},{qty:'2 tranches',name:'Pain Brioché Complet'},{qty:'1 tranche',name:'Fromage Allégé'},{qty:'Laitue, Tomate',name:''},{qty:'Moutarde',name:''}],
+steps:['Mélanger viande, œuf, sel et poivre. Former le steak.','Cuire 4 min par face.','Griller les pains 1 min.','Monter : pain, moutarde, salade, steak, fromage, tomate.','Refermer et dévorer !']},
+
+{id:47,cat:'meal',name:'Wraps Thon Avocat',emoji:'🌯🥑',color:'linear-gradient(135deg,#001a0a,#001a1a)',protein:42,calories:490,carbs:40,fat:16,fiber:8,sugar:4,time:'10 min',diff:'easy',moods:['cut','quick'],timing:['anytime'],
+desc:'Frais, rapide, sans cuisson. Le repas parfait quand tu manques de temps.',tips:'Ajouter des graines germées pour un boost de nutriments et un croquant incroyable.',tags:['#thon','#wrap','#rapide','#sanscuisson','#sèche'],
+ingredients:[{qty:'2',name:'Grandes Tortillas Complètes'},{qty:'2 boîtes',name:'Thon au Naturel'},{qty:'1',name:'Avocat'},{qty:'2 c.à.s',name:'Yaourt Grec'},{qty:'¼',name:'Concombre'},{qty:'Jus de Citron, Paprika',name:''}],
+steps:['Égoutter le thon et écraser avec le yaourt grec.','Écraser l\'avocat avec le citron et assaisonner.','Étaler l\'avocat sur les tortillas.','Ajouter le thon et le concombre en tranches.','Rouler serré, couper en deux et déguster.']},
+
+// ── NOUVELLES RECETTES ──
+{id:48,cat:'smoothie',name:'Recovery Shake Fraises Lait',emoji:'🍓🥛',color:'linear-gradient(135deg,#3a0a0a,#1a0808)',protein:38,calories:420,carbs:60,fat:5,fiber:3,sugar:30,time:'3 min',diff:'easy',moods:['bulk','perf'],timing:['post'],
+desc:'Le ratio 2:1 glucides/protéines parfait post-workout. Rapide, efficace, délicieux.',tips:'Le lait entier donne plus de glucides que le lait écrémé — parfait ici pour recharger le glycogène.',tags:['#recovery','#postworkout','#fraise','#rapide'],
+ingredients:[{qty:'200ml',name:'Lait Entier'},{qty:'150g',name:'Fraises Congelées'},{qty:'1',name:'Banane'},{qty:'30g',name:'Whey Vanille'},{qty:'1 c.à.s',name:'Miel'}],
+steps:['Verser le lait dans le blender.','Ajouter les fraises congelées et la banane.','Incorporer la whey et le miel.','Mixer 45 sec. Boire dans les 30 min post-entraînement.']},
+
+{id:49,cat:'smoothie',name:'Anti-Inflammatoire Gingembre Cerise',emoji:'🍒🫚',color:'linear-gradient(135deg,#2d000d,#1a0808)',protein:24,calories:270,carbs:38,fat:2,fiber:4,sugar:26,time:'5 min',diff:'easy',moods:['health','cut'],timing:['post','night'],
+desc:'Cerises + gingembre = combo anti-inflammatoire scientifiquement prouvé. Récupération musculaire accélérée.',tips:'Les cerises Montmorency ont la concentration en anthocyanes la plus élevée. En jus ou congelées.',tags:['#cerise','#gingembre','#récupération','#antiinflammatoire'],
+ingredients:[{qty:'150g',name:'Cerises Dénoyautées Congelées'},{qty:'1 morceau',name:'Gingembre Frais (2cm)'},{qty:'200ml',name:'Eau de Coco'},{qty:'20g',name:'Protéine Vanille'},{qty:'½',name:'Citron (jus)'}],
+steps:['Verser l\'eau de coco dans le blender.','Ajouter les cerises congelées et le gingembre.','Incorporer la protéine et le citron.','Mixer 60 sec.']},
+
+{id:50,cat:'smoothie',name:'Night Casein Shake Vanille',emoji:'🌙🥛',color:'linear-gradient(135deg,#0d0d1a,#050510)',protein:36,calories:280,carbs:20,fat:4,fiber:1,sugar:14,time:'3 min',diff:'easy',moods:['health','cut','bulk'],timing:['night'],
+desc:'Shake de caséine pour nourrir tes muscles pendant 7h de sommeil. La protection anti-catabolique nocturne.',tips:'La caséine micellaire est supérieure à la caséine ordinaire pour la libération prolongée.',tags:['#caséine','#nuit','#sommeil','#nocturne','#récupération'],
+ingredients:[{qty:'250ml',name:'Lait Entier ou Demi-Écrémé'},{qty:'150g',name:'Fromage Blanc 0%'},{qty:'20g',name:'Caséine Vanille'},{qty:'1 c.à.c',name:'Extrait de Vanille'},{qty:'1 c.à.c',name:'Miel (optionnel)'}],
+steps:['Mettre le fromage blanc dans le blender.','Ajouter le lait et la caséine.','Incorporer vanille et miel.','Mixer 30 sec. Boire 30 min avant le coucher.']},
+
+{id:51,cat:'smoothie',name:'Cherry Sleep Smoothie',emoji:'🍒😴',color:'linear-gradient(135deg,#1a000d,#0d0008)',protein:28,calories:260,carbs:32,fat:3,fiber:3,sugar:24,time:'5 min',diff:'easy',moods:['health'],timing:['night'],
+desc:'Cerises = mélatonine naturelle. Fromage blanc caséine. Le smoothie sommeil ultime pour la récupération nocturne.',tips:'Les cerises de Montmorency contiennent naturellement de la mélatonine et tryptophane.',tags:['#cerise','#sommeil','#mélatonine','#nuit','#récupération'],
+ingredients:[{qty:'150g',name:'Cerises Dénoyautées'},{qty:'150g',name:'Fromage Blanc'},{qty:'100ml',name:'Lait d\'Amande'},{qty:'20g',name:'Caséine Vanille'},{qty:'Pincée',name:'Muscade'}],
+steps:['Verser le lait dans le blender.','Ajouter cerises et fromage blanc.','Incorporer la caséine et la muscade.','Mixer 45 sec. Boire 45 min avant le lit.']},
+
+{id:52,cat:'smoothie',name:'Egg White Sunrise Smoothie',emoji:'🥚💛',color:'linear-gradient(135deg,#1a1200,#2d1800)',protein:30,calories:230,carbs:28,fat:2,fiber:2,sugar:20,time:'5 min',diff:'easy',moods:['cut','health'],timing:['morning'],
+desc:'Blancs d\'œufs pasteurisés pour protéines naturelles ultra-légères. Réveil sain et digeste.',tips:'Les blancs d\'œufs pasteurisés sont sécurisés à consommer crus. Éviter les œufs entiers crus.',tags:['#blancdoeuf','#matin','#léger','#naturel'],
+ingredients:[{qty:'3',name:'Blancs d\'Œufs Pasteurisés'},{qty:'150g',name:'Mangue'},{qty:'150ml',name:'Lait d\'Avoine'},{qty:'½',name:'Banane'},{qty:'1 c.à.c',name:'Miel'}],
+steps:['Vérifier que les blancs sont pasteurisés.','Verser le lait dans le blender.','Ajouter mangue, banane et miel.','Incorporer les blancs d\'œufs.','Mixer 60 sec.']},
+
+{id:53,cat:'snack',name:'Barre Protéinée Maison Noix',emoji:'🍫🌰',color:'linear-gradient(135deg,#1a0d00,#0d0800)',protein:22,calories:340,carbs:28,fat:18,fiber:5,sugar:14,time:'20 min + repos',diff:'easy',moods:['health','perf'],timing:['pre','anytime'],
+desc:'Barres protéinées sans cuisson. Meilleur que les barres commerciales, sans additifs.',tips:'Garder au congélateur pour une texture plus ferme. Se conserve 3 semaines.',tags:['#barre','#maison','#noix','#sanscuisson','#mealprep'],
+ingredients:[{qty:'100g',name:'Flocons d\'Avoine'},{qty:'60g',name:'Mélange de Noix Concassées'},{qty:'50g',name:'Dattes Mixées'},{qty:'3 c.à.s',name:'Beurre d\'Amande'},{qty:'30g',name:'Protéine Chocolat'},{qty:'2 c.à.s',name:'Pépites de Chocolat Noir'}],
+steps:['Mixer les dattes en pâte homogène.','Mélanger tous les ingrédients secs.','Incorporer pâte de dattes et beurre d\'amande.','Presser dans un moule tapissé papier.','Réfrigérer 2h avant de couper en barres.']},
+
+{id:54,cat:'snack',name:'Cottage Cheese Bowl Sucré',emoji:'🥛🍓',color:'linear-gradient(135deg,#1a001a,#0d000d)',protein:26,calories:220,carbs:22,fat:3,fiber:2,sugar:16,time:'3 min',diff:'easy',moods:['cut','health','quick'],timing:['night','anytime'],
+desc:'Le secret des athlètes américains. Fromage cottage = caséine pure, idéale avant le sommeil.',tips:'Le fromage cottage 0% a 11-12g de protéines pour 100g. Texture granuleuse mais délicieuse mixée.',tags:['#cottage','#caséine','#rapide','#sèche','#nuit'],
+ingredients:[{qty:'250g',name:'Fromage Cottage 0%'},{qty:'100g',name:'Fruits Rouges'},{qty:'1 c.à.c',name:'Miel'},{qty:'Pincée',name:'Cannelle'},{qty:'Optionnel',name:'Amandes Effilées'}],
+steps:['Verser le fromage cottage dans un bol.','Ajouter les fruits rouges.','Drizzler de miel et saupoudrer de cannelle.','Parsemer d\'amandes si souhaité. Manger.']},
+
+{id:55,cat:'smoothie',name:'Électrolytes Recovery Drink',emoji:'⚡💧',color:'linear-gradient(135deg,#00101a,#001a10)',protein:20,calories:200,carbs:30,fat:1,fiber:1,sugar:22,time:'3 min',diff:'easy',moods:['perf','health','quick'],timing:['post'],
+desc:'Réhydratation électrolytique naturelle post-effort intense. Eau de coco + sel + citron pour une récupération rapide.',tips:'Après 60+ min d\'effort intense ou par grande chaleur, les électrolytes sont aussi importants que les protéines.',tags:['#électrolytes','#hydratation','#récupération','#postworkout'],
+ingredients:[{qty:'300ml',name:'Eau de Coco'},{qty:'1',name:'Citron (jus)'},{qty:'1 c.à.c',name:'Miel'},{qty:'Pincée',name:'Sel de Mer'},{qty:'20g',name:'Protéine Neutre'},{qty:'Optionnel',name:'Quelques feuilles de menthe'}],
+steps:['Verser l\'eau de coco dans le shaker ou blender.','Ajouter jus de citron, sel et miel.','Incorporer la protéine.','Mixer 20 sec. Boire dès la fin de la séance.']}
+];
+
+// ═══════════════════════════════════════════════
+// BUILDER INGREDIENTS
+// ═══════════════════════════════════════════════
+const BUILDER={
+liquids:[
+{id:'water',name:'Eau',cal:0,pro:0,emoji:'💧'},{id:'milk',name:'Lait Entier',cal:120,pro:8,emoji:'🥛'},
+{id:'almond',name:'Lait d\'Amande',cal:30,pro:1,emoji:'🌰'},{id:'oat',name:'Lait d\'Avoine',cal:90,pro:2,emoji:'🌾'},
+{id:'coconut',name:'Eau de Coco',cal:45,pro:0,emoji:'🥥'},{id:'coffee',name:'Cold Brew',cal:5,pro:0,emoji:'☕'},
+{id:'oj',name:'Jus d\'Orange',cal:55,pro:1,emoji:'🍊'},{id:'soy',name:'Lait de Soja',cal:80,pro:7,emoji:'🌿'},
+{id:'rice',name:'Lait de Riz',cal:70,pro:1,emoji:'🌾'},{id:'coconutmilk',name:'Lait de Coco',cal:150,pro:1,emoji:'🥥'}
+],
+fruits:[
+{id:'banana',name:'Banane',cal:105,pro:1,emoji:'🍌'},{id:'strawberry',name:'Fraises',cal:50,pro:1,emoji:'🍓'},
+{id:'blueberry',name:'Myrtilles',cal:60,pro:1,emoji:'🫐'},{id:'mango',name:'Mangue',cal:80,pro:1,emoji:'🥭'},
+{id:'spinach',name:'Épinards',cal:10,pro:1,emoji:'🥬'},{id:'avocado',name:'Avocat',cal:160,pro:2,emoji:'🥑'},
+{id:'apple',name:'Pomme',cal:95,pro:0,emoji:'🍏'},{id:'dates',name:'Dattes',cal:130,pro:1,emoji:'🌴'},
+{id:'pineapple',name:'Ananas',cal:80,pro:1,emoji:'🍍'},{id:'raspberries',name:'Framboises',cal:52,pro:1,emoji:'🫐'},
+{id:'kiwi',name:'Kiwi',cal:60,pro:1,emoji:'🥝'},{id:'watermelon',name:'Pastèque',cal:45,pro:1,emoji:'🍉'},
+{id:'beetroot',name:'Betterave',cal:44,pro:2,emoji:'🍠'},{id:'cucumber',name:'Concombre',cal:16,pro:1,emoji:'🥒'},
+{id:'cherry',name:'Cerises',cal:65,pro:1,emoji:'🍒'},{id:'pitaya',name:'Pitaya',cal:60,pro:1,emoji:'🐉'}
+],
+extras:[
+{id:'whey_v',name:'Protéine Vanille',cal:110,pro:25,emoji:'💪'},{id:'whey_c',name:'Protéine Chocolat',cal:110,pro:25,emoji:'🍫'},
+{id:'casein',name:'Caséine',cal:110,pro:24,emoji:'🌙'},{id:'egg_white',name:'Blanc d\'Œuf',cal:50,pro:11,emoji:'🥚'},
+{id:'pb',name:'Beurre de Cacahuète',cal:190,pro:8,emoji:'🥜'},{id:'yogurt',name:'Yaourt Grec',cal:90,pro:15,emoji:'🥣'},
+{id:'cottage',name:'Fromage Cottage',cal:70,pro:12,emoji:'🥛'},{id:'fromage_blanc',name:'Fromage Blanc',cal:70,pro:12,emoji:'🥛'},
+{id:'chia',name:'Graines de Chia',cal:60,pro:3,emoji:'⚫'},{id:'oats',name:'Flocons d\'Avoine',cal:150,pro:5,emoji:'🥣'},
+{id:'honey',name:'Miel',cal:60,pro:0,emoji:'🍯'},{id:'cocoa',name:'Cacao Noir',cal:20,pro:1,emoji:'🍫'},
+{id:'matcha',name:'Matcha',cal:5,pro:1,emoji:'🍵'},{id:'coconut_oil',name:'Huile de Coco',cal:120,pro:0,emoji:'🥥'},
+{id:'almonds',name:'Amandes',cal:130,pro:5,emoji:'🌰'},{id:'flax',name:'Graines de Lin',cal:55,pro:2,emoji:'🟤'},
+{id:'hemp',name:'Graines de Chanvre',cal:55,pro:5,emoji:'🌱'},{id:'spirulina',name:'Spiruline',cal:10,pro:2,emoji:'🌿'},
+{id:'turmeric',name:'Curcuma',cal:10,pro:0,emoji:'🟡'},{id:'ginger',name:'Gingembre',cal:10,pro:0,emoji:'🫚'}
+]
+};
+
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+let activeCat='all', activeMood='all', selGoal=null;
+let cart=[], favs=new Set(), selIngs=new Set();
+let curId=null, curSrv=1, checkedItems=new Set();
+let customRecipes=[];
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+window.onload=()=>{
+  initBuilder();
+  renderCatBar();
+  renderMoodBar();
+  renderGrid();
+  updateBadges();
+  updateStats();
+};
+
+function renderCatBar(){
+  document.getElementById('cat-bar').innerHTML=CATS.map(c=>
+    `<div class="fchip ${c.id==='all'?'active':''}" id="cat-${c.id}" onclick="setCat('${c.id}')">${c.label}</div>`
+  ).join('');
+}
+function renderMoodBar(){
+  document.getElementById('mood-bar').innerHTML=MOODS.map(m=>
+    `<div class="mchip ${m.id==='all'?'active':''}" id="mood-${m.id}" onclick="setMood('${m.id}')">${m.label}</div>`
+  ).join('');
+}
+function setCat(id){
+  activeCat=id;
+  document.querySelectorAll('.fchip').forEach(c=>c.classList.remove('active'));
+  document.getElementById('cat-'+id)?.classList.add('active');
+  renderGrid();
+}
+function setMood(id){
+  activeMood=id;
+  document.querySelectorAll('.mchip').forEach(c=>c.classList.remove('active'));
+  document.getElementById('mood-'+id)?.classList.add('active');
+  renderGrid();
+}
+
+// ═══════════════════════════════════════════════
+// RENDER GRID
+// ═══════════════════════════════════════════════
+function renderGrid(){
+  const q=(document.getElementById('search-input').value||'').toLowerCase().trim();
+  const allR=[...RECIPES,...customRecipes];
+  let list=allR.filter(r=>{
+    const catOk=activeCat==='all'||r.cat===activeCat;
+    const moodOk=activeMood==='all'||(r.moods&&r.moods.includes(activeMood));
+    const searchOk=!q||r.name.toLowerCase().includes(q)||r.desc.toLowerCase().includes(q)||(r.tags&&r.tags.some(t=>t.toLowerCase().includes(q)));
+    return catOk&&moodOk&&searchOk;
+  });
+  document.getElementById('recipe-count').textContent=`${list.length} recette${list.length!==1?'s':''}`;
+  if(!list.length){
+    document.getElementById('recipe-grid').innerHTML=`<div class="empty-state"><div style="font-size:48px">🔍</div><p style="margin-top:12px">Aucune recette trouvée.</p></div>`;
+    return;
+  }
+  const timingEmoji={pre:'⚡',post:'🔄',morning:'🌅',night:'🌙',anytime:'⏰'};
+  document.getElementById('recipe-grid').innerHTML=list.map(r=>{
+    const inCart=cart.some(c=>c.id===r.id);
+    const isFav=favs.has(r.id);
+    const timingBadge=(r.timing&&r.timing[0])?`<div class="rtiming-badge">${timingEmoji[r.timing[0]]||''} ${TIMING_LABELS[r.timing[0]]||''}</div>`:'';
+    return `<div class="rcard" id="rcard-${r.id}">
+      <div class="rthumb" style="background:${r.color}" onclick="openRecipe(${r.id})">
+        <span>${r.emoji}</span>
+        <div class="rfav" onclick="event.stopPropagation();toggleFav(${r.id})">${isFav?'❤️':'🤍'}</div>
+        ${timingBadge}
+      </div>
+      <div class="rinfo" onclick="openRecipe(${r.id})">
+        <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px">
+          <span class="cat-badge ${r.cat}">${CAT_LBL[r.cat]}</span>
+          <span class="diff-badge ${r.diff||'easy'}">${DIFF_LBL[r.diff||'easy']}</span>
+        </div>
+        <div class="rname">${r.name}</div>
+        <div class="rpills">
+          <span class="rpill pro">💪 ${r.protein}g</span>
+          <span class="rpill cal">🔥 ${r.calories}</span>
+          <span class="rpill t">⏱️ ${r.time}</span>
+        </div>
+      </div>
+      <button class="rcart-btn ${inCart?'on':'off'}" id="rcb-${r.id}" onclick="toggleCartFromCard(${r.id})">
+        ${inCart?'✅ Dans le panier':'🛒 Ajouter au panier'}
+      </button>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════
+// DETAIL SCREEN
+// ═══════════════════════════════════════════════
+function openRecipe(id){
+  const allR=[...RECIPES,...customRecipes];
+  const r=allR.find(x=>x.id===id);
+  if(!r)return;
+  curId=id; curSrv=1;
+  document.getElementById('detail-hero').style.background=r.color;
+  document.getElementById('detail-emoji').textContent=r.emoji;
+  document.getElementById('detail-title').textContent=r.name;
+  document.getElementById('detail-cat-badge').innerHTML=`<span class="cat-badge ${r.cat}">${CAT_LBL[r.cat]}</span>`;
+  document.getElementById('detail-diff-badge').innerHTML=`<span class="diff-badge ${r.diff||'easy'}">${DIFF_LBL[r.diff||'easy']}</span>`;
+  document.getElementById('detail-mood-badge').textContent=(r.moods||[]).map(m=>MOODS.find(x=>x.id===m)?.label||'').join(' ');
+  document.getElementById('detail-desc').textContent=r.desc;
+  document.getElementById('srv-num').textContent=1;
+  renderMacros(r,1);
+  document.getElementById('d-time').textContent=r.time||'5 min';
+  // Timing chips
+  const tc=document.getElementById('detail-timing');
+  if(r.timing&&r.timing.length){
+    tc.innerHTML=r.timing.map(t=>`<div class="timing-chip ${TIMING_CLASS[t]||'anytime'}">${t==='pre'?'⚡':t==='post'?'🔄':t==='morning'?'🌅':t==='night'?'🌙':'⏰'} ${TIMING_LABELS[t]||t}</div>`).join('');
+    tc.style.display='flex';
+  } else {tc.innerHTML='';tc.style.display='none';}
+  refreshDetailCartBtn(id);
+  const ci=cart.find(c=>c.id===id);
+  document.getElementById('detail-note').value=ci?.note||'';
+  if(r.tips){document.getElementById('tips-text').textContent=r.tips;document.getElementById('tips-box').style.display='block';}
+  else document.getElementById('tips-box').style.display='none';
+  document.getElementById('detail-ings').innerHTML=r.ingredients.map(i=>
+    `<div class="ing-item"><span style="color:var(--accent);font-size:16px;flex-shrink:0">•</span><b style="margin-right:4px">${i.qty}</b>${i.name}</div>`
+  ).join('');
+  document.getElementById('detail-steps').innerHTML=r.steps.map((s,i)=>
+    `<div class="step-item"><div class="step-num">${i+1}</div><div style="padding-top:4px;color:var(--text2);line-height:1.6;font-size:13px">${s}</div></div>`
+  ).join('');
+  document.getElementById('detail-tags').innerHTML=(r.tags||[]).map(t=>`<span class="tag-pill">${t}</span>`).join('');
+  document.getElementById('dfav-btn').textContent=favs.has(id)?'❤️':'🤍';
+  document.getElementById('detail-screen').classList.add('visible');
+}
+
+function renderMacros(r,s){
+  document.getElementById('d-pro').textContent=(r.protein*s)+'g';
+  document.getElementById('d-cal').textContent=(r.calories*s)+' kcal';
+  document.getElementById('d-carbs').textContent=((r.carbs||0)*s)+'g';
+  document.getElementById('d-fat').textContent=((r.fat||0)*s)+'g';
+  document.getElementById('d-fiber').textContent=((r.fiber||0)*s)+'g';
+  document.getElementById('d-sugar').textContent=((r.sugar||0)*s)+'g';
+}
+function changeSrv(d){
+  const allR=[...RECIPES,...customRecipes];
+  curSrv=Math.max(1,Math.min(10,curSrv+d));
+  document.getElementById('srv-num').textContent=curSrv;
+  const r=allR.find(x=>x.id===curId);
+  if(r)renderMacros(r,curSrv);
+  const ci=cart.find(c=>c.id===curId);
+  if(ci){ci.servings=curSrv;renderCartScreen();}
+}
+function refreshDetailCartBtn(id){
+  const btn=document.getElementById('detail-cart-btn');
+  const inCart=cart.some(c=>c.id===id);
+  btn.textContent=inCart?'✅ Retirer du panier':'🛒 Ajouter au panier';
+  btn.className=`detail-cart-btn ${inCart?'remove':'add'}`;
+}
+function toggleCartFromDetail(){
+  const note=document.getElementById('detail-note').value.trim();
+  doToggleCart(curId,note);
+  refreshDetailCartBtn(curId);
+  refreshCardBtn(curId);
+}
+function toggleCartFromCard(id){
+  doToggleCart(id,'');
+  refreshCardBtn(id);
+  refreshDetailCartBtn(id);
+}
+function doToggleCart(id,note=''){
+  const allR=[...RECIPES,...customRecipes];
+  const r=allR.find(x=>x.id===id);
+  const idx=cart.findIndex(c=>c.id===id);
+  if(idx>=0){cart.splice(idx,1);showToast(`❌ ${r?.name} retiré`);}
+  else{cart.push({id,servings:curSrv,note});showToast(`🛒 ${r?.name} ajouté !`);}
+  updateBadges(); updateStats();
+}
+function refreshCardBtn(id){
+  const btn=document.getElementById('rcb-'+id);
+  if(!btn)return;
+  const inCart=cart.some(c=>c.id===id);
+  btn.textContent=inCart?'✅ Dans le panier':'🛒 Ajouter au panier';
+  btn.className=`rcart-btn ${inCart?'on':'off'}`;
+}
+function updateBadges(){
+  const n=cart.length;
+  const tb=document.getElementById('tbadge');
+  tb.textContent=n; n>0?tb.classList.add('show'):tb.classList.remove('show');
+  const nb=document.getElementById('nbadge');
+  nb.textContent=n; n>0?nb.classList.add('show'):nb.classList.remove('show');
+}
+function updateStats(){
+  document.getElementById('stat-recipes').textContent=RECIPES.length+customRecipes.length;
+  document.getElementById('stat-cart').textContent=cart.length;
+  document.getElementById('stat-favs').textContent=favs.size;
+}
+
+// ═══════════════════════════════════════════════
+// CART SCREEN
+// ═══════════════════════════════════════════════
+function goToCart(){
+  setNav('nav-cart');
+  renderCartScreen();
+  document.getElementById('screen-cart').classList.add('visible');
+}
+function closeCart(){
+  document.getElementById('screen-cart').classList.remove('visible');
+  setNav('nav-home');
+}
+function renderCartScreen(){
+  const el=document.getElementById('cart-content');
+  if(!cart.length){
+    el.innerHTML=`<div class="cart-empty"><div style="font-size:64px">🛒</div><h3 style="margin:16px 0 8px;font-size:20px;">Panier vide</h3><p style="font-size:13px">Ajoute des recettes depuis l'accueil !</p></div>`;
+    return;
+  }
+  const allR=[...RECIPES,...customRecipes];
+  let totPro=0,totCal=0,totCarbs=0,totFat=0;
+  cart.forEach(ci=>{const r=allR.find(x=>x.id===ci.id);if(!r)return;const s=ci.servings||1;totPro+=r.protein*s;totCal+=r.calories*s;totCarbs+=(r.carbs||0)*s;totFat+=(r.fat||0)*s;});
+  let html=`<div class="cart-summary-box">
+    <div class="csb-title">📊 Récap Nutritionnel — ${cart.length} recette${cart.length>1?'s':''}</div>
+    <div class="csb-row"><span>💪 Protéines totales</span><span class="csb-val">${totPro}g</span></div>
+    <div class="csb-row"><span>🔥 Calories totales</span><span class="csb-val">${totCal} kcal</span></div>
+    <div class="csb-row"><span>🌾 Glucides totaux</span><span class="csb-val">${totCarbs}g</span></div>
+    <div class="csb-row"><span>🫚 Lipides totaux</span><span class="csb-val">${totFat}g</span></div>
+  </div>
+  <button class="gen-list-btn" onclick="generateShoppingList()">🛍️ Générer la Liste de Courses</button>`;
+  cart.forEach(ci=>{
+    const r=allR.find(x=>x.id===ci.id);if(!r)return;
+    const s=ci.servings||1;
+    html+=`<div class="cart-item-row">
+      <div class="ci-emoji">${r.emoji}</div>
+      <div class="ci-info">
+        <div class="ci-name">${r.name}</div>
+        <div class="ci-meta"><span class="ci-srv-tag">×${s}</span>💪 ${r.protein*s}g &nbsp;🔥 ${r.calories*s} kcal</div>
+        ${ci.note?`<div class="ci-note">📝 ${ci.note}</div>`:''}
+      </div>
+      <div class="ci-controls">
+        <div class="ci-srv-row">
+          <div class="ci-srv-btn" onclick="cartSrv(${ci.id},-1)">−</div>
+          <span class="ci-srv-num" id="cisrv-${ci.id}">${s}</span>
+          <div class="ci-srv-btn" onclick="cartSrv(${ci.id},1)">+</div>
+        </div>
+        <button class="ci-del-btn" onclick="cartDel(${ci.id})">✕</button>
+      </div>
+    </div>`;
+  });
+  html+=`<button class="clear-cart-btn" onclick="cartClear()">🗑️ Vider tout le panier</button>`;
+  el.innerHTML=html;
+}
+function cartSrv(id,d){
+  const ci=cart.find(c=>c.id===id);if(!ci)return;
+  ci.servings=Math.max(1,Math.min(10,(ci.servings||1)+d));
+  renderCartScreen(); updateStats();
+}
+function cartDel(id){
+  const allR=[...RECIPES,...customRecipes];
+  const r=allR.find(x=>x.id===id);
+  cart=cart.filter(c=>c.id!==id);
+  showToast(`❌ ${r?.name} retiré`);
+  updateBadges(); renderCartScreen(); updateStats(); refreshCardBtn(id);
+}
+function cartClear(){
+  if(!confirm('Vider tout le panier ?'))return;
+  const ids=cart.map(c=>c.id);
+  cart=[];
+  ids.forEach(id=>refreshCardBtn(id));
+  updateBadges(); renderCartScreen(); updateStats();
+  showToast('🗑️ Panier vidé');
+}
+
+// ═══════════════════════════════════════════════
+// SHOPPING LIST
+// ═══════════════════════════════════════════════
+const ING_CATS={
+'🥛 Protéines & Laitiers':['Lait','Yaourt','Fromage Blanc','Fromage Cottage','Crème','Feta','Caséine','Blanc d\'Œuf'],
+'🍓 Fruits & Légumes':['Banane','Fraise','Myrtille','Framboise','Mangue','Ananas','Pomme','Orange','Citron','Kiwi','Pastèque','Avocat','Épinard','Brocoli','Betterave','Patate Douce','Carotte','Concombre','Poivron','Tomate','Raisin','Pitaya','Taro','Gingembre','Menthe','Cerise'],
+'💪 Protéines en Poudre':['Protéine','Whey','Caséine'],
+'🌾 Céréales & Féculents':['Flocons d\'Avoine','Riz','Pâtes','Galette','Pain','Tortilla','Lentilles'],
+'🥜 Oléagineux & Graisses':['Beurre de Cacahuète','Beurre de Cajou','Beurre d\'Amande','Amande','Noix de Coco','Graines de Chia','Graines de Courge','Graines de Lin','Huile d\'Olive','Huile de Coco','Noix','Pépite de Chocolat','Graines de Chanvre'],
+'🍗 Protéines Animales':['Poulet','Saumon','Bifteck','Bœuf','Thon','Œuf','Bacon','Rumsteak'],
+'🫙 Condiments & Épices':['Cannelle','Curcuma','Cardamome','Paprika','Curry','Miel','Sucre','Sauce Soja','Mirin','Cacao','Matcha','Spiruline','Vanille','Sel','Poivre','Moutarde','Levure','Muscade'],
+'🥤 Boissons & Liquides':['Lait d\'Amande','Lait d\'Avoine','Lait de Soja','Lait de Riz','Lait de Coco','Eau de Coco','Jus d\'Orange','Cold Brew','Café'],
+'🛒 Autres':[]
+};
+function catIngredient(name){
+  const n=name.toLowerCase();
+  for(const[cat,kws] of Object.entries(ING_CATS)){
+    if(cat==='🛒 Autres')continue;
+    if(kws.some(k=>n.includes(k.toLowerCase())||k.toLowerCase().split(' ')[0]===n.split(' ')[0]))return cat;
+  }
+  return '🛒 Autres';
+}
+function generateShoppingList(){
+  if(!cart.length){showToast('Ton panier est vide !');return;}
+  const allR=[...RECIPES,...customRecipes];
+  const map={};
+  cart.forEach(ci=>{
+    const r=allR.find(x=>x.id===ci.id);if(!r)return;
+    const s=ci.servings||1;
+    r.ingredients.forEach(ing=>{
+      if(!ing.name.trim())return;
+      const key=ing.name.toLowerCase().trim();
+      if(!map[key])map[key]={name:ing.name,qty:ing.qty,count:s,recipes:[r.name],cat:catIngredient(ing.name)};
+      else{map[key].count+=s;if(!map[key].recipes.includes(r.name))map[key].recipes.push(r.name);}
+    });
+  });
+  const byCat={};
+  Object.values(map).forEach(ing=>{if(!byCat[ing.cat])byCat[ing.cat]=[];byCat[ing.cat].push(ing);});
+  const catOrder=Object.keys(ING_CATS);
+  const sorted=Object.keys(byCat).sort((a,b)=>catOrder.indexOf(a)-catOrder.indexOf(b));
+  const total=Object.keys(map).length;
+  document.getElementById('sl-subtitle').textContent=`${total} articles • ${cart.length} recette${cart.length>1?'s':''}`;
+  let html='';
+  sorted.forEach(cat=>{
+    html+=`<div class="sl-section-title">${cat}</div>`;
+    byCat[cat].forEach(ing=>{
+      const sid=ing.name.replace(/[^a-zA-Z0-9]/g,'_');
+      html+=`<div class="sl-item" id="sli-${sid}" onclick="toggleSLI('${sid}')">
+        <div class="sl-checkbox">✓</div>
+        <div style="flex:1;min-width:0">
+          <div class="sl-item-text">${ing.name}</div>
+          <div class="sl-item-recipes">${ing.recipes.join(', ')}</div>
+        </div>
+        <div class="sl-item-qty">${ing.count>1?`×${ing.count} portions`:ing.qty}</div>
+      </div>`;
+    });
+  });
+  checkedItems.clear();
+  document.getElementById('shoplist-content').innerHTML=html;
+  updateSLProgress();
+  document.getElementById('screen-shoplist').classList.add('visible');
+}
+function toggleSLI(sid){
+  const el=document.getElementById('sli-'+sid);if(!el)return;
+  if(checkedItems.has(sid)){checkedItems.delete(sid);el.classList.remove('checked');}
+  else{checkedItems.add(sid);el.classList.add('checked');}
+  updateSLProgress();
+}
+function updateSLProgress(){
+  const all=document.querySelectorAll('.sl-item').length;
+  const done=checkedItems.size;
+  const pct=all?Math.round(done/all*100):0;
+  document.getElementById('sl-prog-bar').style.width=pct+'%';
+  document.getElementById('sl-prog-text').textContent=`${done} / ${all} articles cochés (${pct}%)`;
+}
+function checkAll(){document.querySelectorAll('.sl-item').forEach(el=>{const sid=el.id.replace('sli-','');checkedItems.add(sid);el.classList.add('checked');});updateSLProgress();}
+function uncheckAll(){document.querySelectorAll('.sl-item').forEach(el=>{const sid=el.id.replace('sli-','');checkedItems.delete(sid);el.classList.remove('checked');});updateSLProgress();}
+function copyList(){
+  const items=[];
+  document.querySelectorAll('.sl-item:not(.checked)').forEach(el=>{
+    const name=el.querySelector('.sl-item-text')?.textContent||'';
+    const qty=el.querySelector('.sl-item-qty')?.textContent||'';
+    if(name)items.push(`☐ ${name}  ${qty}`);
+  });
+  if(!items.length){showToast('Tous les articles sont cochés !');return;}
+  const txt=`🛍️ LISTE DE COURSES — Protein Smoothie Lab\n\n${items.join('\n')}\n\nGénéré depuis Protein Smoothie Lab`;
+  navigator.clipboard?.writeText(txt).then(()=>showToast('📋 Liste copiée !')).catch(()=>{
+    const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);showToast('📋 Liste copiée !');
+  });
+}
+function closeShopList(){document.getElementById('screen-shoplist').classList.remove('visible');}
+
+// ═══════════════════════════════════════════════
+// FAVOURITES
+// ═══════════════════════════════════════════════
+function toggleFav(id){
+  const allR=[...RECIPES,...customRecipes];
+  const r=allR.find(x=>x.id===id);if(!r)return;
+  if(favs.has(id)){favs.delete(id);showToast(`💔 ${r.name} retiré des favoris`);}
+  else{favs.add(id);showToast(`❤️ ${r.name} ajouté aux favoris !`);}
+  if(curId===id)document.getElementById('dfav-btn').textContent=favs.has(id)?'❤️':'🤍';
+  updateStats(); renderGrid();
+}
+function openFavScreen(){
+  setNav('nav-favs');
+  const allR=[...RECIPES,...customRecipes];
+  const list=allR.filter(r=>favs.has(r.id));
+  const el=document.getElementById('fav-grid');
+  if(!list.length){el.innerHTML=`<div class="empty-state"><div style="font-size:48px">🤍</div><p style="margin-top:12px">Aucun favori encore.<br><span style="font-size:12px">Appuie sur 🤍 sur une recette !</span></p></div>`;document.getElementById('screen-favs').classList.add('visible');return;}
+  el.innerHTML=list.map(r=>{
+    const inCart=cart.some(c=>c.id===r.id);
+    return `<div class="rcard">
+      <div class="rthumb" style="background:${r.color}" onclick="openRecipe(${r.id})">${r.emoji}
+        <div class="rfav" onclick="event.stopPropagation();toggleFav(${r.id})">❤️</div>
+      </div>
+      <div class="rinfo" onclick="openRecipe(${r.id})">
+        <div style="margin-bottom:4px"><span class="cat-badge ${r.cat}">${CAT_LBL[r.cat]}</span></div>
+        <div class="rname">${r.name}</div>
+        <div class="rpills"><span class="rpill pro">💪 ${r.protein}g</span><span class="rpill cal">🔥 ${r.calories}</span></div>
+      </div>
+      <button class="rcart-btn ${inCart?'on':'off'}" id="frcb-${r.id}" onclick="toggleCartFromCard(${r.id})">
+        ${inCart?'✅ Dans le panier':'🛒 Ajouter au panier'}
+      </button>
+    </div>`;
+  }).join('');
+  document.getElementById('screen-favs').classList.add('visible');
+}
+function closeFavScreen(){document.getElementById('screen-favs').classList.remove('visible');setNav('nav-home');}
+
+// ═══════════════════════════════════════════════
+// GUIDE SCREEN
+// ═══════════════════════════════════════════════
+function openGuide(){
+  setNav('nav-guide');
+  document.getElementById('screen-guide').classList.add('visible');
+}
+function closeGuide(){
+  document.getElementById('screen-guide').classList.remove('visible');
+  setNav('nav-home');
+}
+function switchGuideTab(tab){
+  document.querySelectorAll('.gtab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('gtab-'+tab)?.classList.add('active');
+  document.querySelectorAll('.guide-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('gpanel-'+tab)?.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════
+// BUILDER
+// ═══════════════════════════════════════════════
+function initBuilder(){
+  const mk=(arr,id)=>{document.getElementById(id).innerHTML=arr.map(i=>`<div class="bchip" id="bchip-${i.id}" onclick="toggleIng('${i.id}')">${i.emoji} ${i.name}</div>`).join('');};
+  mk(BUILDER.liquids,'build-liquids');
+  mk(BUILDER.fruits,'build-fruits');
+  mk(BUILDER.extras,'build-extras');
+}
+function toggleIng(id){
+  const c=document.getElementById('bchip-'+id);
+  if(selIngs.has(id)){selIngs.delete(id);c?.classList.remove('sel');}else{selIngs.add(id);c?.classList.add('sel');}
+}
+function toggleGoal(g){
+  selGoal=selGoal===g?null:g;
+  ['bulk','cut','perf','health','vegan'].forEach(x=>{document.getElementById('goal-'+x)?.classList.toggle('sel',selGoal===x);});
+}
+function generateCustomSmoothie(){
+  if(!selIngs.size){showToast('Sélectionne au moins 1 ingrédient !');return;}
+  const all=[...BUILDER.liquids,...BUILDER.fruits,...BUILDER.extras];
+  let chosen=Array.from(selIngs).map(id=>all.find(i=>i.id===id)).filter(Boolean);
+  if(!chosen.some(i=>BUILDER.liquids.includes(i))){showToast('⚠️ Eau ajoutée automatiquement !');chosen.unshift(BUILDER.liquids[0]);}
+  const totCal=chosen.reduce((s,i)=>s+i.cal,0);
+  const totPro=chosen.reduce((s,i)=>s+i.pro,0);
+  let name=chosen.slice(0,2).map(i=>i.name.split(' ')[0]).join(' & ')+' Custom Blast';
+  if(chosen.find(i=>i.id==='avocado'||i.id==='pb'))name='Crémeux '+name;
+  if(chosen.find(i=>i.id==='whey_c'||i.id==='cocoa'))name='Choco '+name;
+  if(chosen.find(i=>i.id==='spinach'))name='Green '+name;
+  if(chosen.find(i=>i.id==='casein'||i.id==='fromage_blanc'))name='🌙 Night '+name;
+  if(selGoal==='bulk')name='📈 Bulk — '+name;
+  if(selGoal==='cut')name='✂️ Cut — '+name;
+  const newId=90000+customRecipes.length;
+  const timing=selGoal==='bulk'?['post']:selGoal==='cut'?['anytime']:['anytime'];
+  const cr={
+    id:newId,cat:'smoothie',name,emoji:'🧪🍹',color:'linear-gradient(135deg,#1c1c26,#0a0a0f)',
+    protein:totPro,calories:totCal,carbs:Math.round(totCal*0.35/4),fat:Math.round(totCal*0.2/9),
+    fiber:3,sugar:Math.round(totCal*0.15/4),time:'5 min',diff:'easy',
+    moods:[selGoal||'health'],timing,
+    desc:'Ta création unique ! Fabriquée à partir de ce que tu avais en cuisine.',
+    tips:'Adapter les quantités à ton goût. Ajouter de la glace pour une texture plus épaisse.',
+    tags:['#custom','#maison','#unique'],
+    ingredients:chosen.map(i=>({qty:'1 portion',name:i.name})),
+    steps:[
+      `Verser les liquides (${chosen.filter(i=>BUILDER.liquids.includes(i)).map(i=>i.name).join(', ')}) dans le blender.`,
+      `Ajouter les fruits/légumes (${chosen.filter(i=>BUILDER.fruits.includes(i)).map(i=>i.name).join(', ')||'aucun'}).`,
+      `Incorporer les extras (${chosen.filter(i=>BUILDER.extras.includes(i)).map(i=>i.name).join(', ')||'aucun'}).`,
+      'Mixer 60 secondes à pleine puissance. Savour ta création !'
+    ]
+  };
+  customRecipes.push(cr);
+  selIngs.clear();selGoal=null;
+  document.querySelectorAll('.bchip').forEach(c=>c.classList.remove('sel'));
+  ['bulk','cut','perf','health','vegan'].forEach(x=>document.getElementById('goal-'+x)?.classList.remove('sel'));
+  closeBuilder();
+  openRecipe(newId);
+  updateStats();
+  showToast('✨ Recette créée !');
+}
+
+// ═══════════════════════════════════════════════
+// SHARE
+// ═══════════════════════════════════════════════
+function shareRecipe(){
+  const allR=[...RECIPES,...customRecipes];
+  const r=allR.find(x=>x.id===curId);if(!r)return;
+  const txt=`🥤 ${r.name}\n💪 ${r.protein}g protéines · 🔥 ${r.calories} kcal\n\nIngrédients :\n${r.ingredients.map(i=>`• ${i.qty} ${i.name}`).join('\n')}\n\n📱 Protein Smoothie Lab`;
+  if(navigator.share){navigator.share({title:r.name,text:txt});}
+  else navigator.clipboard?.writeText(txt).then(()=>showToast('📤 Recette copiée !')).catch(()=>showToast('📤 Copier depuis le presse-papier'));
+}
+
+// ═══════════════════════════════════════════════
+// NAV & UTILS
+// ═══════════════════════════════════════════════
+function setNav(id){document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));document.getElementById(id)?.classList.add('active');}
+function goHome(){
+  ['screen-cart','screen-builder','screen-favs','screen-shoplist','detail-screen','screen-guide'].forEach(id=>document.getElementById(id)?.classList.remove('visible'));
+  setNav('nav-home');
+  renderGrid();
+}
+function closeDetail(){document.getElementById('detail-screen').classList.remove('visible');}
+function openBuilder(){setNav('nav-builder');document.getElementById('screen-builder').classList.add('visible');}
+function closeBuilder(){document.getElementById('screen-builder').classList.remove('visible');setNav('nav-home');}
+let toastT=null;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2800);
+}
+</script>
+</body>
+</html>
